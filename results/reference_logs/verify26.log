@@ -1,0 +1,45 @@
+Checking 265 input hashes
+shared region maps I2F A3F I3F best_per_type vs_I3F best_per_map vs_I3F vs_I3F_pct I3F_beats_both I3F_ties_best I3F_below_best
+1 Main 7144 57297 57148 57744 57514 -230 58415 671 1.162 134 6513 497
+1 BF 5760 23542 23596 24252 23856 -396 24257 5 0.021 121 5434 205
+1 Chesterfield 5576 51821 51691 52212 52005 -207 52773 561 1.074 107 5045 424
+1 ElPasoCounty 600 1874 1875 1884 1886 2 1906 22 1.168 11 568 21
+1 Baytown 968 3602 3582 3648 3633 -15 3736 88 2.412 16 900 52
+1 OtherMain 1568 5476 5457 5532 5509 -23 5642 110 1.988 27 1468 73
+6 Main 7144 57093 56938 57414 57290 -124 58019 605 1.054 120 6557 467
+6 BF 5760 23415 23334 23858 23567 -291 23888 30 0.126 101 5483 176
+6 Chesterfield 5576 51591 51455 51865 51765 -100 52389 524 1.01 93 5077 406
+6 ElPasoCounty 600 1871 1873 1882 1883 1 1902 20 1.063 12 572 16
+6 Baytown 968 3631 3610 3667 3660 -7 3728 61 1.663 15 908 45
+6 OtherMain 1568 5502 5483 5549 5533 -16 5630 81 1.46 27 1480 61
+Main random six shared: one, adjacent possible, separation required, three to six, total 5 -55 247 64 261
+Main connected six shared: one, adjacent possible, separation required, three to six, total 8 -26 -1 -135 -154
+BF random six shared: one, adjacent possible, separation required, three to six, total -9 -27 210 54 228
+BF connected six shared: one, adjacent possible, separation required, three to six, total 2 5 1 -106 -98
+PASS V24 hindsight totals, gaps, 12904 map keys per schedule
+PASS V24 regional plot and manuscript counts
+PASS V25 archived replanning, handovers, residual gaps, tie denominators and San Jose summaries
+PASS V25 12,904 map keys, I3F vectors and blocks, 64 paired rows, Austin summary
+PASS 64 pointwise intervals recomputed
+PASS 106 output hashes agree
+PASS V26 structure: 12,904 keys, shared-six prefixes, paired counts and 24 block intervals
+PASS 12,904 visible scores, four paired block AUCs, 12 policy comparisons, strata.
+Counter({'X': 1148, 'new': 371, 'T': 21}) comparison,net,per100,low,high,wins,ties,losses
+XT8-HT8,45,0.629899,0.15026,1.172545,26,7107,11
+HT8-T,157,2.197648,1.181062,3.372195,71,7052,21
+XT8-T,202,2.827548,1.847646,3.943374,73,7061,10
+
+PASS 7144 maps, 6848 matched requests, five paired trajectories on each of 1540 contributing maps
+PASS six arms, 12,904 maps, 77,424 trajectories, I3F and Joint map counts
+PASS 96 paired contrasts including Main draw 1, draw 2 and Bakersfield
+Main_draw1,3572,proofs,Joint-ArbOut-IncHit+I3F,57816,57595,221,6.187010,2.319527,10.952332,182,3274,116
+Main_draw2,3572,proofs,Joint-ArbOut-IncHit+I3F,57981,57993,-12,-0.335946,-2.993035,2.523819,174,3222,176
+Bakersfield,5760,proofs,Joint-ArbOut-IncHit+I3F,48808,48790,18,0.312500,-1.063830,1.804141,132,5495,133
+Main,7144,proofs,Joint-ArbOut-IncHit+I3F,115797,115588,209,2.925532,0.556169,5.700847,356,6496,292
+Verified 12,904 paired schedules, support counts and block intervals.
+PASS geographic decomposition and decision controls
+Main FullUnified minus simpler rule per 100 maps 2.3936 -0.3983 5.2356
+Bakersfield FullUnified minus simpler rule per 100 maps -0.7292 -2.4449 0.8778
+PASS the archived FullUnified control rows, proof counts by initial gap class and comparison with simpler rule.
+PASS V26 tabulated contrasts, geographic contributions, earlier table bodies and figure inputs
+PASS V26

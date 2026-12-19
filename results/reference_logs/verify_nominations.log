@@ -1,0 +1,9 @@
+Direct 1 BF {'maps': 5760, 'best': 17134, 'full': 17135, 'different_trace': 1145, 'different_set': 20, 'full_only': 22, 'best_only': 21, 'win': 11, 'loss': 9, 'tie': 5740, 'both': 17113, 'diff_hits': 23}
+Direct 1 Main {'maps': 7144, 'best': 51690, 'full': 51690, 'different_trace': 1057, 'different_set': 77, 'full_only': 68, 'best_only': 68, 'win': 26, 'loss': 51, 'tie': 7067, 'both': 51622, 'diff_hits': 76}
+Direct 6 BF {'maps': 5760, 'best': 20785, 'full': 20785, 'different_trace': 896, 'different_set': 22, 'full_only': 20, 'best_only': 20, 'win': 9, 'loss': 13, 'tie': 5738, 'both': 20765, 'diff_hits': 26}
+Direct 6 Main {'maps': 7144, 'best': 53641, 'full': 53630, 'different_trace': 952, 'different_set': 69, 'full_only': 52, 'best_only': 63, 'win': 21, 'loss': 48, 'tie': 7075, 'both': 53578, 'diff_hits': 68}
+Two shared hits ('BF', 'TF') {'maps': 5760, 'n': 21400, 'multi': 10872, 'exc': 676, 'alt': 0, 'shared': 1066, 'sharedd': 3311, 'loss': 114, 'pairs': 45, 'd': 114, 'neither': 19, 'affected': 44, 'distinct': 114}
+Two shared hits ('BF', 'I3F') {'maps': 5760, 'n': 24252, 'multi': 13871, 'exc': 3528, 'alt': 0, 'shared': 1113, 'sharedd': 3487, 'loss': 290, 'pairs': 92, 'd': 290, 'neither': 77, 'affected': 91, 'distinct': 290}
+Two shared hits ('Main', 'TF') {'maps': 7144, 'n': 55731, 'multi': 16345, 'exc': 3322, 'alt': 1, 'shared': 1653, 'sharedd': 5737, 'loss': 285, 'pairs': 90, 'd': 285, 'neither': 39, 'affected': 87, 'distinct': 285}
+Two shared hits ('Main', 'I3F') {'maps': 7144, 'n': 57744, 'multi': 19279, 'exc': 5335, 'alt': 1, 'shared': 1797, 'sharedd': 6309, 'loss': 857, 'pairs': 234, 'd': 857, 'neither': 189, 'affected': 227, 'distinct': 857}
+PASS 12,904 archived maps and both direct-control schedules.

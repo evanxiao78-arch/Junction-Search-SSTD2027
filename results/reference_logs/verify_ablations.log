@@ -1,0 +1,45 @@
+feedback.json.gz sha256 74998f10a3b67e777f9a135692171c41630b9059fb9ce811b7fb283e6d689555
+PASS 12,904 maps, 25,808 adaptive traces and proof lists, paired prefixes, no repeated checks.
+shared 1 Main maps 7144 prefix, once, blind, adaptive / hits [1963, 49707, 42492, 57744, 40097, 34324, 43011]
+  vs rerank net 15252 per100 213.49 [198.11,229.54] W/T/L 3998 2869 277
+  vs once net 8037 per100 112.50 [102.43,122.84] W/T/L 3039 3732 373
+shared 1 BF maps 5760 prefix, once, blind, adaptive / hits [601, 17942, 12187, 24252, 27983, 19790, 29126]
+  vs rerank net 12065 per100 209.46 [177.42,240.90] W/T/L 3232 2489 39
+  vs once net 6310 per100 109.55 [92.19,126.36] W/T/L 2220 3483 57
+shared 1 Chesterfield maps 5576 prefix, once, blind, adaptive / hits [1793, 45126, 38981, 52212, 35259, 30594, 37992]
+  vs rerank net 13231 per100 237.28 [218.65,256.47] W/T/L 3384 1938 254
+  vs once net 7086 per100 127.08 [114.81,139.41] W/T/L 2631 2612 333
+shared 1 OtherMain maps 1568 prefix, once, blind, adaptive / hits [170, 4581, 3511, 5532, 4838, 3730, 5019]
+  vs rerank net 2021 per100 128.89 [106.08,153.64] W/T/L 614 931 23
+  vs once net 951 per100 60.65 [47.68,74.24] W/T/L 408 1120 40
+shared 1 ElPasoCounty maps 600 prefix, once, blind, adaptive / hits [60, 1605, 1167, 1884, 1962, 1466, 2016]
+  vs rerank net 717 per100 119.50 [83.51,161.03] W/T/L 260 332 8
+  vs once net 279 per100 46.50 [30.45,63.53] W/T/L 153 435 12
+shared 1 Baytown maps 968 prefix, once, blind, adaptive / hits [110, 2976, 2344, 3648, 2876, 2264, 3003]
+  vs rerank net 1304 per100 134.71 [105.38,165.62] W/T/L 354 599 15
+  vs once net 672 per100 69.42 [50.56,88.62] W/T/L 255 685 28
+shared 6 Main maps 7144 prefix, once, blind, adaptive / hits [35100, 53474, 51813, 57414, 41384, 39456, 42759]
+  vs rerank net 5601 per100 78.40 [71.05,85.72] W/T/L 2225 4665 254
+  vs once net 3940 per100 55.15 [49.49,60.73] W/T/L 2056 4601 487
+shared 6 BF maps 5760 prefix, once, blind, adaptive / hits [15416, 21106, 19634, 23858, 28385, 25323, 28780]
+  vs rerank net 4224 per100 73.33 [60.66,85.71] W/T/L 1797 3902 61
+  vs once net 2752 per100 47.78 [39.58,55.64] W/T/L 1398 4245 117
+shared 6 Chesterfield maps 5576 prefix, once, blind, adaptive / hits [31394, 48413, 46927, 51865, 36516, 34904, 37751]
+  vs rerank net 4938 per100 88.56 [79.88,97.25] W/T/L 1941 3402 233
+  vs once net 3452 per100 61.91 [55.32,68.61] W/T/L 1804 3332 440
+shared 6 OtherMain maps 1568 prefix, once, blind, adaptive / hits [3706, 5061, 4886, 5549, 4868, 4552, 5008]
+  vs rerank net 663 per100 42.28 [31.24,54.50] W/T/L 284 1263 21
+  vs once net 488 per100 31.12 [22.24,40.35] W/T/L 252 1269 47
+shared 6 ElPasoCounty maps 600 prefix, once, blind, adaptive / hits [1353, 1765, 1689, 1882, 1956, 1837, 2017]
+  vs rerank net 193 per100 32.17 [18.38,49.25] W/T/L 109 486 5
+  vs once net 117 per100 19.50 [8.28,33.04] W/T/L 88 496 16
+shared 6 Baytown maps 968 prefix, once, blind, adaptive / hits [2353, 3296, 3197, 3667, 2912, 2715, 2991]
+  vs rerank net 470 per100 48.55 [33.01,65.60] W/T/L 175 777 16
+  vs once net 371 per100 38.33 [26.15,51.13] W/T/L 164 773 31
+timing.json.gz sha256 8a46b74489e4c4e1dbdd240379596839f0179af5f509c1bfaf2917a120890afb
+layer scans shared, separate and fallbacks [47947, 520859, 152]
+All 1728 shared / separate median ms [0.44815 0.6556 ] p95 ms [2.572435 7.614865] paired speedup 1.39195 sum ratio 2.10738 faster states 1701
+Baytown 576 shared / separate median ms [0.980125 1.699425] p95 ms [ 3.7967875 11.219025 ] paired speedup 1.75556 sum ratio 2.55167 faster states 575
+Chesterfield 576 shared / separate median ms [0.803175 1.0945  ] p95 ms [2.873925  6.4343125] paired speedup 1.41051 sum ratio 1.74848 faster states 565
+ElPasoCounty 576 shared / separate median ms [0.153225 0.181725] p95 ms [0.298925  0.3646125] paired speedup 1.17319 sum ratio 1.2003 faster states 561
+PASS timing sample, traces, repeat counts and scan audit.

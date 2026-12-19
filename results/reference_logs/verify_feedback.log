@@ -1,0 +1,35 @@
+feedback.json.gz sha256=74998f10a3b67e777f9a135692171c41630b9059fb9ce811b7fb283e6d689555
+joint19/independent_paths.json.gz sha256=acf8dedae4567ac1a5b01633413b3be6c2414375190c177918864dc724ff3f49
+Main, shared=1, maps=7144
+  once: proofs=49707, hits=40097
+  blind: proofs=42492, hits=34324
+  adaptive: proofs=57744, hits=43011
+  Adaptive - Once=8037, Adaptive - Blind=15252
+Main, shared=6, maps=7144
+  once: proofs=53474, hits=41384
+  blind: proofs=51813, hits=39456
+  adaptive: proofs=57414, hits=42759
+  Adaptive - Once=3940, Adaptive - Blind=5601
+  Different eighth choice (Adaptive vs Blind): miss7 0/3869, hit7 1280/3275 (39.08%)
+  Both checks required by check 8: 1473 requests on 774 maps
+  once: proved by 12 in subset=1004, outside subset=52470, maps checking Adaptive's eighth pair by 12=459
+  blind: proved by 12 in subset=70, outside subset=51743, maps checking Adaptive's eighth pair by 12=17
+  adaptive: proved by 12 in subset=1473, outside subset=55941, maps checking Adaptive's eighth pair by 12=774
+  Once - Blind: 934 in subset + 727 elsewhere = 1661 overall
+Bakersfield, shared=1, maps=5760
+  once: proofs=17942, hits=27983
+  blind: proofs=12187, hits=19790
+  adaptive: proofs=24252, hits=29126
+  Adaptive - Once=6310, Adaptive - Blind=12065
+Bakersfield, shared=6, maps=5760
+  once: proofs=21106, hits=28385
+  blind: proofs=19634, hits=25323
+  adaptive: proofs=23858, hits=28780
+  Adaptive - Once=2752, Adaptive - Blind=4224
+  Different eighth choice (Adaptive vs Blind): miss7 0/3497, hit7 1306/2263 (57.71%)
+  Both checks required by check 8: 883 requests on 566 maps
+  once: proved by 12 in subset=770, outside subset=20336, maps checking Adaptive's eighth pair by 12=462
+  blind: proved by 12 in subset=88, outside subset=19546, maps checking Adaptive's eighth pair by 12=34
+  adaptive: proved by 12 in subset=883, outside subset=22975, maps checking Adaptive's eighth pair by 12=566
+  Once - Blind: 682 in subset + 790 elsewhere = 1472 overall
+PASS Section 5.5 I3F totals, shared choices, feedback and paired requests.

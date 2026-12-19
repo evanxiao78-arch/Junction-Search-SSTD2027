@@ -1,0 +1,51 @@
+filter18/timing.gz sha256=6b07a7045f0f0fa274f87655592df9cabe6f48244cc8ab3431df962ec662ad32
+timing.json.gz sha256=8a46b74489e4c4e1dbdd240379596839f0179af5f509c1bfaf2917a120890afb
+All measurements below are separate -> shared. One median per state and arm.
+All n=1728 fallback=152 faster/tied/slower=1701/0/27
+  scans 520859 -> 47947 (-90.7946%)
+  median ms 0.655600 -> 0.448150  P95 ms 7.614865 -> 2.572435 (-66.218%)
+  sum ms 2864.993700 -> 1359.506200  median ratio=1.39195  ratio of sums=2.10738
+Scan cut points (Q1, median, Q3) = 96.0, 180.0, 405.0
+scans <= Q1 n=447 fallback=53 faster/tied/slower=427/0/20
+  scans 23854 -> 5786 (-75.7441%)
+  median ms 0.162050 -> 0.146950  P95 ms 0.668055 -> 0.555000 (-16.923%)
+  sum ms 101.728250 -> 87.876850  median ratio=1.11244  ratio of sums=1.15762
+Q1 < scans <= median n=425 fallback=71 faster/tied/slower=419/0/6
+  scans 58559 -> 8868 (-84.8563%)
+  median ms 0.341600 -> 0.272750  P95 ms 1.131500 -> 0.806950 (-28.683%)
+  sum ms 194.653400 -> 148.742700  median ratio=1.25527  ratio of sums=1.30866
+median < scans < Q3 n=420 fallback=28 faster/tied/slower=419/0/1
+  scans 111470 -> 12807 (-88.5108%)
+  median ms 1.285325 -> 0.853575  P95 ms 2.569080 -> 1.406057 (-45.270%)
+  sum ms 545.855500 -> 333.158550  median ratio=1.59413  ratio of sums=1.63843
+scans >= Q3 n=436 fallback=0 faster/tied/slower=436/0/0
+  scans 326976 -> 20486 (-93.7347%)
+  median ms 3.719375 -> 1.657650  P95 ms 11.484212 -> 3.893300 (-66.099%)
+  sum ms 2022.756550 -> 789.728100  median ratio=2.09425  ratio of sums=2.56133
+Upper group share of net time saved = 81.90%
+Upper group by register {'Baytown': 305, 'Chesterfield': 131}
+Baytown n=576 fallback=22 faster/tied/slower=575/0/1
+  scans 310784 -> 12121 (-96.0999%)
+  median ms 1.699425 -> 0.980125  P95 ms 11.219025 -> 3.796788 (-66.158%)
+  sum ms 1717.592150 -> 673.124550  median ratio=1.75556  ratio of sums=2.55167
+Chesterfield n=576 fallback=17 faster/tied/slower=565/0/11
+  scans 151053 -> 26746 (-82.2936%)
+  median ms 1.094500 -> 0.803175  P95 ms 6.434312 -> 2.873925 (-55.334%)
+  sum ms 1031.959400 -> 590.203600  median ratio=1.41051  ratio of sums=1.74848
+ElPasoCounty n=576 fallback=113 faster/tied/slower=561/0/15
+  scans 59022 -> 9080 (-84.6159%)
+  median ms 0.181725 -> 0.153225  P95 ms 0.364613 -> 0.298925 (-18.016%)
+  sum ms 115.442150 -> 96.178050  median ratio=1.17319  ratio of sums=1.20030
+depth=3 n=1152 fallback=71 faster/tied/slower=1137/0/15
+  scans 416709 -> 38367 (-90.7929%)
+  median ms 0.731600 -> 0.533150  P95 ms 8.579372 -> 2.961993 (-65.475%)
+  sum ms 2253.974850 -> 1029.516050  median ratio=1.44377  ratio of sums=2.18935
+depth=2 n=288 fallback=37 faster/tied/slower=285/0/3
+  scans 69402 -> 6388 (-90.7957%)
+  median ms 0.549400 -> 0.436450  P95 ms 5.595435 -> 2.247265 (-59.838%)
+  sum ms 388.253300 -> 195.129850  median ratio=1.36387  ratio of sums=1.98972
+depth=1 n=288 fallback=44 faster/tied/slower=279/0/9
+  scans 34748 -> 3192 (-90.8139%)
+  median ms 0.370975 -> 0.322800  P95 ms 2.988075 -> 1.452975 (-51.374%)
+  sum ms 222.765550 -> 134.860300  median ratio=1.22566  ratio of sums=1.65182
+PASS Section 5.2 timing sample, recorded choices, counts, latency and workload groups.

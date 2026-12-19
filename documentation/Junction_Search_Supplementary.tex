@@ -1,0 +1,418 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[margin=0.66in,top=0.62in,bottom=0.62in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{tcolorbox}
+\tcbuselibrary{breakable}
+
+\definecolor{INK}{HTML}{1E293B}
+\definecolor{ROYAL}{HTML}{0F5C99}
+\definecolor{TEAL}{HTML}{0D7A5F}
+\definecolor{RUST}{HTML}{C85219}
+\definecolor{SOFTBG}{HTML}{F4F7FA}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=ROYAL,
+  urlcolor=ROYAL,
+  citecolor=ROYAL,
+  pdftitle={Supplementary Material: Budgeted Connectivity Verification in Incomplete Drainage Networks},
+  pdfauthor={Chufan Xiao, Wenlong Li, Yifei Xu, Binqing Zhai}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\textcolor{gray}{Supplementary Material: SSTD 2027, Paper ID 19}}
+\fancyhead[R]{\footnotesize\textcolor{gray}{Junction Search}}
+\fancyfoot[C]{\footnotesize\textcolor{gray}{S\thepage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.2pt}
+\setlist[itemize]{leftmargin=1.25em,itemsep=1.2pt,topsep=1.5pt}
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\theequation}{S\arabic{equation}}
+
+\newtcolorbox{notebox}[1][ROYAL]{
+  colback=SOFTBG, colframe=#1, boxrule=0.55pt, leftrule=2.2pt,
+  arc=1.5pt, left=7pt, right=7pt, top=4.5pt, bottom=4.5pt,
+  before skip=4pt, after skip=4pt, fontupper=\small
+}
+
+\title{\vspace{-1.8em}\textbf{\Large Supplementary Material}\\[3pt]
+\large Budgeted Connectivity Verification in Incomplete Drainage Networks:\\A Junction Search Approach}
+\author{\normalsize Chufan Xiao \quad Wenlong Li \quad Yifei Xu \quad Binqing Zhai\\[-1pt]
+\small Xi'an Jiaotong University, Xi'an, China \quad\textbar\quad SSTD 2027, Research Track (Round 1), Paper ID 19}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-1.7em}
+\hrule height 0.75pt
+\vspace{5pt}
+
+\begin{notebox}[TEAL]
+\textbf{Overview.} This document accompanies the 10-page SSTD 2027 submission with file traceability, preprocessing details, disaggregated tables, four summary figures, negative and null outcomes, scope notes for the theoretical statements, and local verification commands. Section, equation (1)--(11), table (1--9), and figure (1--6) numbers match the main paper. Running \texttt{python -B -X utf8 verify.py} from the package root performs all Level-1 checks offline against the unmodified archives under \texttt{data/} using Python 3.12+ and NumPy.
+\end{notebox}
+
+\noindent\textbf{Contents:}\quad
+\ref{sec:s1}~Paper-to-File Map \textbar\
+\ref{sec:s2}~Data and Protocols \textbar\
+\ref{sec:s3}~Joint Search and Bounds \textbar\
+\ref{sec:s4}~Sharing Efficiency \textbar\
+\ref{sec:s5}~Feedback and Request Lists \textbar\
+\ref{sec:s6}~Regions, Updates, and Other Tests \textbar\
+\ref{sec:s7}~Theory Scope and Baytown Trace \textbar\
+\ref{sec:s8}~Verification Guide
+
+% ==========================================================================
+\section{Paper Items, Archive Files, and Verifiers}
+\label{sec:s1}
+Table~\ref{tab:s_map} links each figure, numbered table, theorem, and main empirical result in the paper to its archive file and verification script. Three reproduction levels appear throughout this document. Level 1 (\textbf{L1}) runs offline from archived outcomes via \texttt{verify.py}. Level 2 (\textbf{L2}) replays planners from external cell snapshots and cached directional weights. Level 3 (\textbf{L3}) downloads public municipal GIS layers and retrains all predictors from scratch.
+
+\begin{table}[tbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.4pt}
+\caption{Correspondence between the main paper and the supplementary package. Subfolder names inside \texttt{data/Evidence.zip} retain their original analysis labels so internal SHA-256 manifests remain intact.}
+\label{tab:s_map}
+\begin{tabular}{@{}p{1.65cm}>{\raggedright\arraybackslash}p{4.35cm}>{\raggedright\arraybackslash}p{4.90cm}>{\raggedright\arraybackslash}p{3.40cm}c@{}}
+\toprule
+\textbf{Paper Item} & \textbf{Content} & \textbf{Primary Source / Extracted File} & \textbf{Verifier Script} & \textbf{Level}\\
+\midrule
+Fig.~1, Fig.~3 & Baytown cell 41 trace (11 paths, checks 7--8, ranks) & \texttt{results/tables/baytown.json}, \texttt{panels.json} & \texttt{check\_baytown.py} & L1 (L2*)\\
+Fig.~2 & Gap geometries (Austin \texttt{19\_30}, Baytown 41, BF 3) & \texttt{results/tables/austin\_19\_30.json}, \texttt{panels.json} & Source plot data & L1\\
+Fig.~4 & Bakersfield route \texttt{51$\to$109}, contrasts, residual gaps & \texttt{bakersfield.csv}, \texttt{effects.csv}, \texttt{layered.csv}, \texttt{by\_gap.csv} & \texttt{verify26.py} & L1\\
+Fig.~5 & \texttt{I2F}$-$\texttt{A3F} (shared=1) pooled and per-register CIs & \texttt{matched.csv}, \texttt{matched\_sensitivity.csv} & \texttt{verify\_regions.py} & L1\\
+Fig.~6 & Prop.~1 example, \texttt{I3F}$-$\texttt{I3}, and Baytown sweep & \texttt{filter.csv}, \texttt{sweep.csv}, \texttt{filter18/structure.csv} & \texttt{verify26.py} & L1\\
+\midrule
+Table~1 & Study design across 7 registers & Protocol docs in \texttt{Evidence.zip} & Sec.~\ref{sec:s2}, \texttt{verify\_\allowbreak supplementary\_\allowbreak tables.py} & L1\\
+Table~2 & 12-check yield (shared=1, own lists, fixed A) & \texttt{rows\_full.tex}, \texttt{rows\_tf.tex}, \texttt{tfilter26/} & \texttt{verify26.py} & L1\\
+Table~3 & Six-shared-check proofs, Bakersfield \texttt{X}$-$\texttt{H} & \texttt{rows\_masks.tex}, \texttt{prospective/} & \texttt{verify26.py} & L1\\
+Table~4 & Pattern gains over \texttt{A2F} and interaction & \texttt{rows\_joint.tex}, \texttt{joint19/by\_mask.csv} & \texttt{verify\_regions.py} & L1\\
+Table~5 & Net proofs by residual hits after six checks & \texttt{rows\_gaps.tex}, \texttt{joint19/comparisons.csv} & \texttt{verify26.py} & L1\\
+Table~6 & \texttt{I2F}$-$\texttt{A3F} in stratum $S$ vs.\ Other (shared=6) & \texttt{rows\_structure.tex}, \texttt{structure26/} & \texttt{verify26.py} & L1\\
+Table~7 & Path-score and weight-update gains over \texttt{I3F} & \texttt{rows\_scoring.tex}, \texttt{synergy26/}, \texttt{trackB25/} & \texttt{verify\_controls.py} & L1\\
+Table~8 & Earlier unfiltered tests (Beaverton, Kamloops, VB) & \texttt{rows\_earlier.tex}, \texttt{new/}, \texttt{guard/}, \texttt{external/} & \texttt{verify26.py} & L1\\
+Table~9 & Austin delayed record entry (587 cells) & \texttt{rows\_dates.tex}, \texttt{austin14/}, \texttt{austin16/} & \texttt{verify26.py} & L1\\
+\midrule
+Thm.~1, Prop.~1 & NP-hardness and multi-outlet suppression bound & Secs.~3.1 and 4.3, \texttt{filter18/structure.csv} & Analytic + L1 & Proof\\
+Thm.~2 & $\Theta(B)$ adaptivity ratio on 2-gap trees & Sec.~4.5, checks in Table~\ref{tab:s_thm2} and Fig.~\ref{fig:s3}c & \texttt{verify\_\allowbreak supplementary\_\allowbreak tables.py} & Proof\\
+Sec.~4.4 & Exhaustive nomination unit check & \texttt{planners/test\_span.py}, \texttt{test\_span\_one.py} & \texttt{verify.py} & L1\\
+Sec.~5.2 & Sharing scans and latency (1,728 states) & \texttt{I3F\_controls.zip/timing.json.gz} & \texttt{verify\_timing.py} & L1 (L2*)\\
+Sec.~5.2 & Austin entropy comparison (1,761 maps) & \texttt{Evidence.zip/v6/austin.csv} & \texttt{v6/austin.py} & L1\\
+Sec.~5.2 & Missed shared paths (\texttt{I3F} vs.\ \texttt{TF}) & \texttt{Evidence.zip/tfilter26/} & \texttt{verify\_nominations.py} & L1 (L2*)\\
+Sec.~5.4 & Pooled, per-pattern, and per-map bounds & \texttt{Evidence.zip/joint19/by\_mask.csv} & \texttt{bounds24.py}, \texttt{verify\_\allowbreak supplementary\_\allowbreak tables.py} & L1\\
+Sec.~5.4 & Geometry detector $\kappa$ (ROC, decision yield) & \texttt{Evidence.zip/geometry26/choice.csv} & \texttt{verify26.py} & L1\\
+Sec.~5.5 & \texttt{I3F} \texttt{Once/Blind/Adaptive} (12,904 maps) & \texttt{I3F\_controls.zip/feedback.json.gz} & \texttt{verify\_feedback.py} & L1 (L2*)\\
+Sec.~5.5 & \texttt{X}$-$\texttt{T} matched, handoff (\texttt{XT8}$-$\texttt{HT8}), San Jos\'e & \texttt{own/scores.gz}, \texttt{handoff26/}, \texttt{trackB25/} & \texttt{verify\_regions.py}, \texttt{verify26.py} & L1\\
+\bottomrule
+\end{tabular}
+\par\vspace{2pt}{\scriptsize *Proof counts, scan counts, and archived latency records verify at L1. Recomputing raw directional weights (Fig.~3), residual-gap splits (Fig.~\ref{fig:s3}b), or selector kernels from intermediate snapshots requires L2 inputs.}
+\end{table}
+
+% ==========================================================================
+\section{Data Provenance, Preprocessing, and Protocols}
+\label{sec:s2}
+\subsection{Municipal Stormwater Registers and Multi-Outlet Shares}
+All benchmark graphs come from public municipal GIS layers (Table~\ref{tab:s_data}). Raw shapefiles and ArcGIS exports are not redistributed inside \texttt{data/Evidence.zip}. Reuse of raw layers follows each municipality's open-data terms. On each unmasked reference cell $G^*$, the multi-outlet share equals inlets reaching at least two outlets divided by inlets reaching at least one outlet (shown in the inset of Fig.~6b in the main paper).
+
+\begin{table}[tbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.4pt}
+\caption{Municipal registers, 2~km spatial block counts, evaluation roles, and reference-graph multi-outlet shares (\texttt{filter18/structure.csv}).}
+\label{tab:s_data}
+\begin{tabular}{@{}llrrrl@{}}
+\toprule
+\textbf{Register} & \textbf{Role} & \textbf{Cells} & \textbf{Blocks} & \textbf{Maps} & \textbf{Multi-Outlet / Drained (Share)}\\
+\midrule
+Chesterfield Co., VA & Main panel & 697 & 197 & 5,576 & 561 / 37,342 (1.50\%)\\
+El Paso Co., CO & Main panel & 75 & 44 & 600 & 4 / 741 (0.54\%)\\
+Baytown, TX & Main panel & 121 & 43 & 968 & 219 / 2,503 (8.75\%)\\
+\midrule
+Bakersfield, CA & Prospective (\texttt{X}$-$\texttt{H}) and follow-ups & 180 & 73 & 5,760 & 8 / 2,066 (0.39\%)\\
+Virginia Beach, VA & Earlier test (\texttt{Live}$-$\texttt{C6}) and filter & 471 & 114 & 3,768 & 452 / 15,251 (2.96\%)\\
+Beaverton, OR & Earlier test (\texttt{I3}$-$\texttt{T}, \texttt{I3}$-$\texttt{I2}) and filter & 138 & 28 & 1,104 & 500 / 4,380 (11.42\%)\\
+Kamloops, BC & Earlier test (\texttt{G}$-$\texttt{I3}) and filter & 86 & 40 & 688 & 15 / 1,212 (1.24\%)\\
+Austin, TX & Model A, entropy, delayed entry & 587 & 209 & 1,761 / 587 & 372 / 13,130 (2.83\%)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Public endpoints are: Chesterfield (\href{https://www.arcgis.com/home/item.html?id=37826120f89d482ca99d315ff3834193}{ArcGIS Item}), El Paso Co.\ (\href{https://www.arcgis.com/home/item.html?id=8ca2b440ff2544f286fc682d8ef688dc}{ArcGIS Item}), Baytown (\href{https://mapdata.baytown.org/arcgis/rest/services/CITYWORKS/Stormwater/MapServer}{MapServer}), Bakersfield (\href{https://gis.bakersfieldcity.us/webmaps/rest/services/General/StormWater/MapServer}{MapServer}), Virginia Beach (\href{https://geo.vbgov.com/mapservices/rest/services/Public_Works/Stormwater/MapServer}{MapServer}), Kamloops (\href{https://maps.kamloops.ca/arcgis/rest/services/OpenData/OpenDataDrainage/MapServer}{MapServer}), and the Austin Drainage Pipe snapshot dated August 4, 2026 (\href{https://data.austintexas.gov/City-Infrastructure/Drainage-Pipe/d5s6-axa4/about_data}{Open Data}). Beaverton endpoints are listed in \texttt{Evidence.zip/new/README.md}. Predictor C (120 boosted trees) was trained on 3,976 maps from seven separate registers: Seattle, Portland, Bellevue, Santa Cruz, San Jos\'e, Hamilton, and Christchurch. San Jos\'e (265 cells, 530 uniform pairs per batch) provides the exploratory list-sensitivity summaries in Sec.~\ref{sec:s5}.
+
+\subsection{Preprocessing, Omission Patterns, Predictors, and Inference}
+\textbf{Graph construction.} Unique endpoints are snapped within 1~m. Self-loops, duplicates, and reciprocal conflicts are dropped. Layers are oriented by degree-one inlet and outlet votes requiring at least 50 votes and 90\% agreement. Tiles of 1~km$^2$ exceeding 300 vertices are subdivided, and crossing arcs are discarded. Eligible cells contain 20--300 vertices, at least one outlet, at least one internal arc, and at least 12 unrecorded candidate pairs within $R = 500$~ft (152.4~m, Eq.~1).
+
+\textbf{Omission patterns.} Default omission hides 30\% of pipes (the Baytown sweep in Fig.~6c tests 10\%, 20\%, 30\%, and 50\% with budgets 6, 12, 18, and 24). \emph{Uniform} (\texttt{random}) samples pipes without replacement. \emph{Connected} grows along incident pipes and restarts when the frontier empties. \emph{Band} removes consecutive midpoint projections along an axis. \emph{Mixed} rotates coordinates randomly, partitions at both medians into quadrants, and assigns uniform, connected, band, and local-cluster omissions to the four quadrants. Two draws per pattern produce $893 \times 2 \times 4 = 7{,}144$ Main maps. Eight draws produce 5,760 Bakersfield maps.
+
+\textbf{Request-list modes.} Each inlet queries up to three nearest in-cell outlets. \emph{Own} lists retain all pending requests on a map (1,295,278 Main and 377,285 Bakersfield pending, with 119,625 and 37,206 individually attainable in 12 checks). \emph{Matched} lists keep the intersection pending across all four masks of the same cell and draw (1,194,768 and 350,792 pending, leaving 19,589 and 12,182 attainable, a reduction of 83.6\% and 67.3\%, \texttt{joint19/coverage.csv}). \emph{Rescore} scores the original inspection trace on the matched intersection. \emph{Replan} reruns the planner from check 1 on the matched intersection.
+
+\textbf{Predictors and inference.} Default weights A come from an elevation-free Austin fold-0 directed GNN (two layers, width 64, endpoint-swap equivariant, 15 masks per cell, all positives and 1/16 negatives, 18 AdamW epochs, cosine learning rate $0.0025 \to 0.0002$, presence loss plus $0.5 \times$ direction loss). Fold-1 calibration maps presence logits via $z \mapsto 0.628108z + 0.118737$ and scales direction logits by $1.188438$. Predictor C trains 120 boosted trees on geometry, visible topology, and Austin scores. Pointwise 95\% percentile intervals resample 2~km blocks with replacement inside each register (10,000 draws), preserving register weights and keeping cells, draws, masks, and paired policies together. Recorded streams are \texttt{default\_rng(20261216)} (own-list layered runs), \texttt{default\_rng(20261217)} (\texttt{verify\_ablations.py} and \texttt{verify\_regions.py}), \texttt{SeedSequence(151235)} (matched comparisons), and \texttt{SeedSequence(161223)} (additional registers).
+
+\textbf{Assumptions and protocol status.} Vertex positions are known, replies are noiseless, every check carries unit cost (ignoring travel distance), and routes stay within 1~km$^2$ tiles. The Bakersfield \texttt{X}$-$\texttt{H} test after six shared checks (uniform-minus-connected contrast, then uniform gain) was locked locally before downloading Bakersfield geometry, without an external preregistration service. All other contrasts, exclusions, and update variants are exploratory.
+
+% ==========================================================================
+\section{Joint Search Comparisons and Oracle Bounds}
+\label{sec:s3}
+Table~\ref{tab:s_bounds} reports four distinct ways to benchmark joint search (\texttt{I3F}) against single-extension policies (\texttt{I2F} and \texttt{A3F}): pooled selection, the factorial interaction, selection by omission pattern, and per-map hindsight selection. Fig.~\ref{fig:s1}c plots the shared=1 summary side by side.
+
+\begin{table}[tbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\caption{Comparisons of \texttt{I3F} against single-extension benchmarks on own lists with fixed A (\texttt{bounds24.py}, \texttt{verify\_supplementary\_tables.py}, \texttt{joint19/by\_mask.csv}, and \texttt{joint19/comparisons.csv}).}
+\label{tab:s_bounds}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+& \multicolumn{4}{c}{\textbf{Shared = 1 (Full Schedule)}} & \multicolumn{4}{c}{\textbf{Shared = 6 (Common Prefix)}}\\
+\cmidrule(lr){2-5}\cmidrule(l){6-9}
+\textbf{Comparison Definition} & \textbf{Main} & \textbf{BF} & \textbf{EP} & \textbf{Bay.} & \textbf{Main} & \textbf{BF} & \textbf{EP} & \textbf{Bay.}\\
+\midrule
+\texttt{I3F} total proofs & 57,744 & 24,252 & 1,884 & 3,648 & 57,414 & 23,858 & 1,882 & 3,667\\
+Best pooled single (\texttt{I2F} or \texttt{A3F}) & 57,297 & 23,596 & 1,875 & 3,602 & 57,093 & 23,415 & 1,873 & 3,631\\
+\texttt{I3F} minus best pooled single & $+$447 & $+$656 & $+$9 & $+$46 & $+$321 & $+$443 & $+$9 & $+$36\\
+Span$\times$Depth interaction & $+$247 & $+$377 & $+$9 & $+$48 & $+$192 & $+$279 & $+$9 & $+$44\\
+\midrule
+Best single \emph{per omission pattern} & 57,514 & 23,856 & 1,886 & 3,633 & 57,290 & 23,567 & 1,883 & 3,660\\
+\texttt{I3F} minus best per-pattern & $+$230 & $+$396 & $-$2 & $+$15 & $+$124 & $+$291 & $-$1 & $+$7\\
+\midrule
+Hindsight per-map oracle $\max(\texttt{I2F},\texttt{A3F})$ & 58,415 & 24,257 & 1,906 & 3,736 & 58,019 & 23,888 & 1,902 & 3,728\\
+\texttt{I3F} minus per-map oracle & $-$671 & $-$5 & $-$22 & $-$88 & $-$605 & $-$30 & $-$20 & $-$61\\
+Oracle gap (\% of \texttt{I3F} proofs) & 1.16\% & 0.02\% & 1.17\% & 2.41\% & 1.05\% & 0.13\% & 1.06\% & 1.66\%\\
+Map W / T / L vs.\ per-map oracle & \multicolumn{2}{c}{134/6513/497 (M)} & \multicolumn{2}{c}{121/5434/205 (BF)} & \multicolumn{2}{c}{120/6557/467 (M)} & \multicolumn{2}{c}{101/5483/176 (BF)}\\
+\bottomrule
+\end{tabular}
+\par\vspace{2pt}{\scriptsize The per-map oracle observes all 12 replies from both full single-extension trajectories retrospectively and cannot be executed online. Main combines Chesterfield, El Paso Co., and Baytown (7,144 maps). BF denotes Bakersfield (5,760 maps). Regional shared=6 interactions for El Paso Co.\ ($+9$, CI $[-1.79,4.82]$) and Baytown ($+44$, CI $[-0.61,9.30]$) sum to OtherMain $+53$ (plus Chesterfield $+139$ equals Main $+192$).}
+\end{table}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{../figures/fig_s1_interaction_thm2.pdf}
+\caption{Decomposition of the Span$\times$Depth interaction and numerical evaluation of Theorem~2. (a)~Pattern-level interaction under shared=1 own lists (\texttt{joint19/by\_mask.csv}). (b)~Residual-hit breakdown after check 1 (asserted in \texttt{code/verify\_nominations.py}, lines 562--563, sums matching L1 totals $+247$ and $+377$). (c)~Exact fixed optimal value $F_{\mathrm{fix}}$, upper bound $3B/(4m)$, exact adaptive lower bound, and asymptotic bound on the Theorem~2 tree family ($m=\lfloor B/2\rfloor$).}
+\label{fig:s3}
+\end{figure}
+
+Under shared=1 on own lists, the interaction $(\texttt{I3F}-\texttt{A3F})-(\texttt{I2F}-\texttt{A2F})$ equals $+247$ ($3.46\,[1.54,5.44]$ per 100 maps) on Main and $+377$ ($6.55\,[3.80,9.54]$) in Bakersfield. Fig.~\ref{fig:s3}a splits this effect by omission pattern (Table~4). Mixed omissions contribute 128 of 247 Main interaction proofs (Uniform $+65$, Connected $+33$, Band $+21$), whereas Bakersfield is distributed evenly (Uniform $+95$, Connected $+109$, Band $+102$, Mixed $+71$). Fig.~\ref{fig:s3}b breaks the same totals down by minimum remaining hits after check 1. Requests still needing 4--11 hits supply $+162$ on Main and $+261$ in Bakersfield, while 1-hit requests are negative ($-79$ and $-33$).
+
+\begin{notebox}[ROYAL]
+\textbf{Two Separate $+221$ Entries.} The value $+221$ appears in two different tables in the manuscript. Table~3 (Sec.~5.3, prospective Bakersfield test) reports $+221$ net proofs for \texttt{X}$-$\texttt{H} on 1,440 uniform maps after six shared checks ($15.35\,[10.42,20.58]$ per 100 maps, connected $-25$, contrast $\Delta=17.08\,[12.00,22.66]$). Table~7 (Sec.~5.6, exploratory score-update ablation) reports $+221$ for the Main draw-1 interaction \texttt{Both}$-$\texttt{Outdegree}$-$\texttt{Incident}$+$\texttt{I3F} ($238-29-(-12)$, $6.19\,[2.32,10.95]$ per 100 maps, shared=1, own lists). On draw 2 and Bakersfield, that update interaction is $-12$ and $+18$.
+\end{notebox}
+
+% ==========================================================================
+\section{Shared Computation Efficiency and Profiling Details}
+\label{sec:s4}
+Two implementations of the identical \texttt{I3F} selector were timed across 1,728 recorded decision states (checks 7--12 on 288 maps, 12 cells and 96 maps per Main register). The only algorithmic difference is running reverse layered searches once per request (\emph{separate}) versus once per target outlet component (\emph{shared}).
+
+Timing ran in Python 3.12.2 with NumPy 2.2.6 and Numba 0.61.2 on Windows 11, using a single logical thread on an Intel Core i9-13900HX. Kernels were warmed before measurement, cyclic garbage collection stayed off during timed calls, execution order alternated, and four repeats were taken per arm and state (per-state medians are archived in nanoseconds in \texttt{I3F\_controls.zip/timing.json.gz}). Each call covers SCC contraction, filtering, fallback, backward search, credit pooling, and sorting. Predictor inference and field replies are excluded.
+
+Across all 1,728 states (including 152 fallback passes), both arms produced identical nominations, directional scores, and chosen pairs. Total layer scans dropped 90.8\% (from 520,859 to 47,947). Sharing finished faster on 1,701 states, tied on 0, and trailed on 27 (Fig.~\ref{fig:s1}a--b, Table~\ref{tab:s_timing}).
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{../figures/fig_s2_scaling_bounds.pdf}
+\caption{Latency scaling and benchmark comparison computed from \texttt{I3F\_controls.zip/timing.json.gz} and \texttt{Evidence.zip/joint19/by\_mask.csv}. (a)~Separate/Shared speedup by unshared scan quartile. (b)~P95 selector latency across registers ($7.615\to 2.572$~ms pooled, $-66.2\%$). (c)~Four distinct \texttt{I3F} benchmarks from Table~\ref{tab:s_bounds} (shared=1).}
+\label{fig:s1}
+\end{figure}
+
+\begin{table}[tbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Full breakdown of the 1,728-state sharing audit (\texttt{code/verify\_timing.py}). Latency columns report medians and P95 over per-state medians (ms).}
+\label{tab:s_timing}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+\textbf{Slice} & \textbf{States} & \textbf{Fallback} & \textbf{Scans (Sep$\to$Sh)} & \textbf{Cut} & \textbf{Med.\ ms (Sep$\to$Sh)} & \textbf{P95 ms (Sep$\to$Sh)} & \textbf{Med.\ Ratio} & \textbf{Sum Ratio}\\
+\midrule
+All states & 1,728 & 152 & 520,859$\to$47,947 & 90.8\% & 0.656$\to$0.448 & 7.615$\to$2.572 & 1.39$\times$ & 2.11$\times$\\
+\midrule
+Q1: $\le 96$ scans & 447 & 53 & 23,854$\to$5,786 & 75.7\% & 0.162$\to$0.147 & 0.668$\to$0.555 & 1.11$\times$ & 1.16$\times$\\
+Q2: 97--180 & 425 & 71 & 58,559$\to$8,868 & 84.9\% & 0.342$\to$0.273 & 1.132$\to$0.807 & 1.26$\times$ & 1.31$\times$\\
+Q3: 181--404 & 420 & 28 & 111,470$\to$12,807 & 88.5\% & 1.285$\to$0.854 & 2.569$\to$1.406 & 1.59$\times$ & 1.64$\times$\\
+Q4: $\ge 405$* & 436 & 0 & 326,976$\to$20,486 & 93.7\% & 3.719$\to$1.658 & 11.484$\to$3.893 & 2.09$\times$ & 2.56$\times$\\
+\midrule
+El Paso Co. & 576 & 113 & 59,022$\to$9,080 & 84.6\% & 0.182$\to$0.153 & 0.365$\to$0.299 & 1.17$\times$ & 1.20$\times$\\
+Chesterfield & 576 & 17 & 151,053$\to$26,746 & 82.3\% & 1.095$\to$0.803 & 6.434$\to$2.874 & 1.41$\times$ & 1.75$\times$\\
+Baytown & 576 & 22 & 310,784$\to$12,121 & 96.1\% & 1.699$\to$0.980 & 11.219$\to$3.797 & 1.76$\times$ & 2.55$\times$\\
+\midrule
+Depth $h=1$ & 288 & 44 & 34,748$\to$3,192 & 90.8\% & 0.371$\to$0.323 & 2.988$\to$1.453 & 1.23$\times$ & 1.65$\times$\\
+Depth $h=2$ & 288 & 37 & 69,402$\to$6,388 & 90.8\% & 0.549$\to$0.436 & 5.595$\to$2.247 & 1.36$\times$ & 1.99$\times$\\
+Depth $h=3$ & 1,152 & 71 & 416,709$\to$38,367 & 90.8\% & 0.732$\to$0.533 & 8.579$\to$2.962 & 1.44$\times$ & 2.19$\times$\\
+\bottomrule
+\end{tabular}
+\par\vspace{2pt}{\scriptsize *Q4 contains 305 Baytown and 131 Chesterfield states (436/436 faster) and generates 81.9\% of net time saved (2,865.0$\to$1,359.5~ms total). Fixed contraction and sorting overhead dominate Q1--Q2, separating the paired median ratio ($1.39\times$) from the total-time ratio ($2.11\times$). Earlier file \texttt{filter18/timing.gz} compares \texttt{I3} against \texttt{I3F} with sharing enabled in both arms.}
+\end{table}
+
+% ==========================================================================
+\section{Feedback Controls, Early Choices, and Request-List Sensitivity}
+\label{sec:s5}
+\subsection{Adaptive vs.\ Fixed Controls (\texttt{Once}, \texttt{Blind}, \texttt{Adaptive})}
+Table~\ref{tab:s_feedback} lists two separate feedback experiments: \texttt{I3F} on own lists (\texttt{I3F\_controls.zip}) and \texttt{X}/\texttt{H} on matched Main lists (\texttt{Evidence.zip/tables/by\_map.csv}). \emph{Once} and \emph{Blind} are policy-derived fixed baselines rather than optimal offline sets ($F_{\mathrm{fix}}$ in Theorem~2). Fig.~\ref{fig:s2}a normalizes the \texttt{I3F} counts per 100 maps.
+
+\begin{table}[tbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.6pt}
+\caption{Feedback ablations (12 total checks, fixed A). \emph{Once} ranks once after shared checks. \emph{Blind} removes checked pairs and reranks on the frozen graph without observing replies. \emph{Adaptive} observes replies and updates $G_t$ and $\mathcal{Q}_t$.}
+\label{tab:s_feedback}
+\begin{tabular}{@{}lcrrrrrrl@{}}
+\toprule
+\textbf{Policy / Panel (List)} & \textbf{Sh.} & \textbf{Maps} & \textbf{Prefix} & \textbf{Once} & \textbf{Blind} & \textbf{Adap.} & \textbf{Ad.$-$Once} & \textbf{95\% CI (per 100)}\\
+\midrule
+\texttt{I3F}, Main (own) & 1 & 7,144 & 1,963 & 49,707 & 42,492 & 57,744 & $+$8,037 & $[102.43, 122.84]$\\
+\quad OtherMain (EP + Bay.) & 1 & 1,568 & 170 & 4,581 & 3,511 & 5,532 & $+$951 & $[47.68, 74.24]$\\
+\texttt{I3F}, Bakersfield (own) & 1 & 5,760 & 601 & 17,942 & 12,187 & 24,252 & $+$6,310 & $[92.19, 126.36]$\\
+\midrule
+\texttt{I3F}, Main (own) & 6 & 7,144 & 35,100 & 53,474 & 51,813 & 57,414 & $+$3,940 & $[49.49, 60.73]$\\
+\texttt{I3F}, Bakersfield (own) & 6 & 5,760 & 15,416 & 21,106 & 19,634 & 23,858 & $+$2,752 & $[39.58, 55.64]$\\
+\midrule
+\texttt{X}, Main (matched) & 6 & 7,144 & 5,516 & 7,377 & 7,024 & 8,578 & $+$1,201 & (\texttt{X}$-$\texttt{H} feedback diff:\\
+\texttt{H}, Main (matched) & 6 & 7,144 & 5,516 & 7,164 & 7,001 & 8,327 & $+$1,163 & \ \ $0.53\,[-0.97, 2.21]$)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Removing a checked pair from $C_t$ without inserting a confirmed pipe treats every check as a miss, suppressing complementary votes for the partner gap. After six shared checks, all \texttt{I3F} arms share check 7 and still agree on check 8 after all 7,366 misses (3,869 Main and 3,497 Bakersfield). After check-7 hits, Adaptive and Blind diverge on 1,280 of 3,275 Main maps (39.1\%) and 1,306 of 2,263 Bakersfield maps (57.7\%). Fig.~\ref{fig:s2}b isolates requests whose every Adaptive proof by check 8 required both check-7 and check-8 hits (1,473 Main requests on 774 maps, 883 Bakersfield requests on 566 maps). By check 12, \emph{Once} proved 1,004 (Main) and 770 (Bakersfield), whereas \emph{Blind} proved 70 and 88, accounting for 934 of 1,661 and 682 of 1,472 of the \emph{Once}$-$\emph{Blind} gap.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{../figures/fig_s3_feedback_lists.pdf}
+\caption{Feedback arms and request-list sensitivity. (a)~\texttt{I3F} yield per 100 maps from \texttt{I3F\_controls.zip/feedback.json.gz}. (b)~Recovery by check 12 on the subset requiring both check-7 and check-8 hits (bar labels give proof counts). (c)~Normalized \texttt{X}$-$\texttt{T} margins across \emph{Own}, \emph{Rescore}, and \emph{Replan} lists (bar labels give raw net proof counts).}
+\label{fig:s2}
+\end{figure}
+
+\subsection{Early Decisions vs.\ Full Replanning, and San Jos\'e Lists}
+On matched Main lists with six shared checks, \texttt{X} outperforms \texttt{T} by $+478$ proofs over the full schedule (8,578 vs.\ 8,100). Among 6,848 matched requests needing 3--6 hits after check 6 (none finishable by check 8), \texttt{X} proves 626 vs.\ 287 for \texttt{T}, supplying 339 of the 478 net gains. In the separate handoff experiment (\texttt{handoff26/}), assigning only checks 7--8 to \texttt{H} or \texttt{X} and checks 9--12 to \texttt{T} produces 444 (\texttt{HT8}, $+157$ vs.\ \texttt{T}) and 489 (\texttt{XT8}, $+202$) proofs on that subset. Allowing span during checks 7--8 alone adds $+45$ proofs ($0.63\,[0.15,1.17]$ per 100 maps).
+
+Table~\ref{tab:s_lists} and Fig.~\ref{fig:s2}c compare \texttt{X}$-$\texttt{T} across \emph{Own}, \emph{Rescore}, and \emph{Replan}. San Jos\'e batch B (draws 9--10) is negative on own ($-24$) and rescored ($-2$) lists and positive after replanning ($+59$).
+
+\begin{table}[tbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.8pt}
+\caption{Net \texttt{X} minus \texttt{T} proofs across request-list definitions (six shared checks). \emph{Own}, \emph{Rescore}, and \emph{Replan} evaluate distinct denominators or trajectories.}
+\label{tab:s_lists}
+\begin{tabular}{@{}llrrrl@{}}
+\toprule
+\textbf{Dataset / Batch} & \textbf{Omission / Pairs} & \textbf{Own} & \textbf{Rescore} & \textbf{Replan} & \textbf{Source File}\\
+\midrule
+Main panel & All 4 patterns (7,144 maps) & $+$1,073 & $+$311 & $+$478 & \texttt{own/scores.gz}, \texttt{verify\_regions.py}\\
+San Jos\'e, batch A (draws 7--8) & Uniform (530 pairs) & $+$33 & $+$39 & $+$66 & \texttt{trackB25/new\_reversal.csv}\\
+San Jos\'e, batch B (draws 9--10) & Uniform (530 pairs) & $-$24 & $-$2 & $+$59 & \texttt{trackB25/rep\_reversal.csv}\\
+\bottomrule
+\end{tabular}
+\par\vspace{2pt}{\scriptsize On Main, matching changes the request list on 6,426/7,144 maps, alters the first-six-check sequence on 6,045 maps, and alters the unordered check set on 5,967 maps. San Jos\'e CSV files store aggregate uniform and band summaries rather than per-map action logs.}
+\end{table}
+
+% ==========================================================================
+\section{Regional Concentration, Strata, Update Rules, and Other Tests}
+\label{sec:s6}
+\subsection{Regional Breakdown, Filtering, Strata, and Geometry Detector}
+Chesterfield accounts for 78\% of Main maps (5,576 / 7,144) and 722 of 796 \texttt{I3F}$-$\texttt{A2F} gains under shared=1 own lists (Fig.~\ref{fig:s4}b). On the remaining 1,568 maps (\texttt{OtherMain}: El Paso Co.\ 600, Baytown 968), \texttt{I3F}$-$\texttt{A2F} is $+74$ ($4.72\,[-1.16,11.20]$ per 100 maps, spanning zero), while the Span$\times$Depth interaction is $+57$ ($3.64\,[0.50,7.08]$, split into Baytown $+48$ and El Paso Co.\ $+9$). Against \texttt{TF}, \texttt{OtherMain} gains $+336$ ($21.43\,[12.50,31.72]$: Baytown $+236$, El Paso Co.\ $+100$). On matched \texttt{I2F}$-$\texttt{A3F} pairs (392 \texttt{OtherMain} pairs, shared=1), uniform-minus-connected contrasts $\Delta$ per 100 pairs are $+19.39\,[4.98,33.98]$ (Own), $+8.16\,[-0.22,18.07]$ (Rescore), and $+19.64\,[9.31,31.56]$ (Replan: Chesterfield $+20.4$, El Paso Co.\ $+20.0$, Baytown $+19.4$, Bakersfield $+20.2$).
+
+\textbf{Filtering (\texttt{I3F}$-$\texttt{I3}, six shared checks, Fig.~6b--c).} On Main, filtering adds $+1{,}360$ proofs under weights A ($19.04\,[16.54,21.51]$ per 100 maps) and $+2{,}339$ under weights C ($32.74\,[29.00,36.70]$). In Bakersfield (A), it adds $+446$ ($7.74\,[5.26,10.37]$). On earlier held-out registers, Virginia Beach gains $+338$ under A ($8.97\,[4.17,13.59]$) and $+321$ under C ($8.52\,[4.64,11.94]$), Beaverton gains $+49$ ($4.44\,[-1.67,9.71]$), and Kamloops gains $+6$ ($0.87\,[-0.43,2.33]$). In the Baytown omission-rate sweep (shared=1, budgets 6--24), filtering shifts from $-13.4$ at 10\% omission to $+8.3$ at 50\% omission (\texttt{results/tables/filter.csv}, \texttt{sweep.csv}).
+
+\textbf{Structural strata and visible geometry detector ($\kappa$).} Partitioning maps by true residual separated gaps ($S$, evaluation-only) reverses the ranking of \texttt{I2F} and \texttt{A3F} in all four networks (Table~6: Main $+34.74$ in $S$ vs.\ $-4.75$ outside, Bakersfield $+53.15$ vs.\ $-5.19$). Inside El Paso Co.\ and Baytown alone, both group CIs cross zero. Computed solely from visible graph $G_0$, $\kappa = 3f - 2c + \min(2,r)/2$ achieves two-class ROC AUCs (uniform vs.\ connected only) of $0.774\,[0.749,0.797]$ on Main and $0.907\,[0.874,0.935]$ in Bakersfield. Switching between \texttt{A3F} ($\kappa>0.35$) and \texttt{I2F} ($\kappa\le 0.35$) trails \texttt{I3F} by $-479$ ($-6.70\,[-10.00,-3.87]$) on Main and $-442$ ($-7.67\,[-10.82,-4.73]$) in Bakersfield. On Main, \texttt{I2F} still leads \texttt{A3F} above that threshold ($-32$ overall vs.\ \texttt{I2F}).
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{../figures/fig_s4_updates_regions.pdf}
+\caption{Cross-draw update stability and regional decomposition computed from \texttt{synergy26/effects.csv} and \texttt{joint19/comparisons.csv}. (a)~Exploratory score-update variants relative to fixed \texttt{I3F} (shared=1, own lists). (b)~\texttt{I3F}$-$\texttt{A2F} and Span$\times$Depth interaction across Main registers, OtherMain (excluding Chesterfield), and Bakersfield.}
+\label{fig:s4}
+\end{figure}
+
+\subsection{Exploratory Score-Update Rules and Cross-Draw Stability}
+The primary policy \texttt{I3F} uses fixed weights. Table~7 and Fig.~\ref{fig:s4}a evaluate exploratory updates applied afresh to base weights at each check $t$. Let $e_i = y_i - p_i$ (hit minus initial presence probability), $J_{qi}\in\{0,1\}$ indicate a shared endpoint with past check $i$, $d_{qi}$ be midpoint distance in feet, $p=\mathrm{clip}(x+y,10^{-4},1-10^{-4})$, and $b=x/p$. The logit update returns $(sb, s(1-b))$ where $s=\sigma(\mathrm{clip}(\mathrm{logit}(p)+a,-10,10))$:
+\begin{align}
+\text{\texttt{Outdegree discount:}} &\quad w_{\mathrm{out}} \leftarrow w_{\mathrm{out}} \cdot (N_2 + 0.5) / (N_1 + 25), \qquad
+\text{\texttt{Incident:}} \;\; a = 0.35\textstyle\sum_i J_{qi} e_i, \\
+\text{\texttt{Global / Local shifts:}} &\quad g = \tfrac{1.5\sum_i e_i}{t+6}, \qquad
+\ell = \sigma(4(\kappa - 0.15))\textstyle\sum_i e_i\!\left(0.55 J_{qi} + 0.25 e^{-d_{qi}^2/(2\cdot 140^2)}\right).
+\end{align}
+\texttt{Both} applies Incident then Outdegree (depth 3). \texttt{GeoAdapt} applies Local then Outdegree. \texttt{FullUnified} applies Global, Local, and Outdegree. Both \texttt{GeoAdapt} and \texttt{FullUnified} set depth 4 when $\kappa>0.35$, else 3. On Main draw 1, the \texttt{Both} interaction is $+221$, dropping to $-12\,[-2.99,2.52]$ on draw 2 and $+18\,[-1.06,1.80]$ in Bakersfield. Comparing \texttt{FullUnified} to \texttt{Both} gives $+2.39\,[-0.40,5.24]$ (Main) and $-0.73\,[-2.44,0.88]$ (Bakersfield) per 100 maps. Chesterfield supplies 202 of 217 draw-2 gains, and the Bakersfield disjoint multi-pipe change is $-2$.
+
+\subsection{Earlier Tests, Delayed Entry, and Alternative Scoring (Tables 8--9, Sec.~5.2)}
+\textbf{Earlier unfiltered tests (Table~8, six shared checks).} All three missed their planned criteria. In Beaverton (1,104 maps), \texttt{I3} yielded $+71\,[-4.73,16.50]$ vs.\ \texttt{T} and $-22\,[-9.95,5.23]$ vs.\ \texttt{I2}. In Kamloops (688 maps), guarding immediate proofs (\texttt{G}$-$\texttt{I3}) yielded $-1\,[-2.01,1.69]$. In Virginia Beach, refreshing predictor C after hits (\texttt{Live}$-$\texttt{C6}) gained $+448\,[7.74,16.24]$ overall (3,768 maps) and $+47\,[-0.23,10.45]$ on uniform maps (942 maps).
+
+\textbf{Austin delayed record entry and entropy baseline (Table~9, Sec.~5.2).} Holding out 28,971 pipes built through 2009 but recorded after January 1, 2014 left 6 of 396 (1.5\%) two-gap requests requiring separation. With shared=1 refreshed scores, \texttt{I3} vs.\ \texttt{A3} changed 154 sequences and 5 proof sets ($692 \to 696$). Under shared=6, \texttt{T} led \texttt{I3F} by 11 (fixed) and 34 (refreshed). In the separate 1,761-map Austin entropy benchmark (\texttt{v6/austin.csv}), \texttt{H} verified 3,259 connections, \texttt{T} verified 2,696, entropy verified 2,226, and hit-first verified 355.
+
+\textbf{Multi-path nomination and product scoring (Sec.~5.2, Table~7).} Among exclusive initially two-hit requests sharing both hits in checks 2--12, \texttt{I3F} proved 857 (Main) and 290 (Bakersfield), while \texttt{TF} proved 285 and 114. Of the \texttt{TF}-only requests, 209/285 (Main) and 56/114 (Bakersfield) had both gaps nominated together by \texttt{I3F} while affordable. Both gaps went unscored in 0/90 Main and 2/45 Bakersfield groups. Product scoring per gap lost $-1{,}372 / -1{,}332 / -2{,}946$ proofs vs.\ \texttt{I3F} (Draw 1 / Draw 2 / Bakersfield). Dividing by expected checks lost $-1{,}110 / -1{,}014 / -2{,}473$.
+
+% ==========================================================================
+\section{Scope of Theoretical Results and Baytown Trace}
+\label{sec:s7}
+\textbf{Theorem 1 (NP-hardness, Sec.~3.1).} Holds when budget $B$ is part of the input, via reduction from Maximum Coverage on a DAG with deterministic replies and unit check costs.
+
+\textbf{Proposition 1 (Multi-outlet suppression risk, Sec.~4.3).} Bounds directly suppressed requests at inlets $P_t \subseteq Z_t$ by $\sum_{s\in P_t}(|O^*(s)| - |O_t(s)|)$. The bound equals zero when every inlet reaches at most one outlet in $G^*$, is tight in Fig.~6a, and excludes indirect displacement of other checks.
+
+\textbf{Theorem 2 ($\Theta(B)$ value of feedback, Sec.~4.5).} Holds for instances in which each request has a unique two-gap route, independent pipe presences, known directions, and exact marginal weights. The lower bound uses the $m$-branch tree family ($m=\lfloor B/2\rfloor$, $B\ge 6$, with $2\le B<6$ trivial) and one paid shared first check. On general municipal graphs with multiple routes and imperfect predictors, it serves as an analytical separation rather than an optimality or speedup bound.
+
+\begin{table}[tbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.6pt}
+\caption{Exact values for the Theorem~2 tree construction (private probability $3/4$, shared probability $1/m$, $m=\lfloor B/2\rfloor$), verified by \texttt{code/verify\_supplementary\_tables.py}.}
+\label{tab:s_thm2}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+\textbf{Budget $B$} & \textbf{Branches $m$} & \textbf{Exact $F_{\mathrm{fix}}$} & \textbf{Bound $3B/(4m)$} & \textbf{Hit prob.\ by $m$} & \textbf{Adaptive LB} & \textbf{Ratio LB / Exact $F_{\mathrm{fix}}$}\\
+\midrule
+6  & 3  & 1.000 & 1.500 & 0.556 & 0.833 & 0.833\\
+8  & 4  & 1.125 & 1.500 & 0.578 & 1.301 & 1.156\\
+12 & 6  & 1.250 & 1.500 & 0.598 & 2.243 & 1.794\\
+20 & 10 & 1.350 & 1.500 & 0.613 & 4.135 & 3.063\\
+40 & 20 & 1.425 & 1.500 & 0.623 & 8.873 & 6.226\\
+\bottomrule
+\end{tabular}
+\par\vspace{2pt}{\scriptsize Exact $F_{\mathrm{fix}} = \frac{3}{4m}\max_r\min(mr, B-r)$. At $B=12$, $r=2$ allocates 10 private checks ($F_{\mathrm{fix}}=1.250$), hit probability by check 6 is $1-(5/6)^5=0.5981$, and $\text{LB}=0.5981\times 5\times 0.75=2.243$, above the asymptotic bound $3(1-e^{-1/2})(m-1)/4=1.476$.}
+\end{table}
+
+\textbf{Baytown cell 41, uniform draw 2 (Figs.~1 and 3).} All four planners share checks 1--6 (15 proofs) and obtain 12/12 hits. Under \texttt{X} and \texttt{I3F} (identical sequence), check 7 confirms $207\to 236$ ($S_6(q_7)=0.7271$ vs.\ runner-up $\{72,182\}$ at $0.5851$), raising proofs from 15 to 20. Promoting $203$ into layer 0 moves $202$ from layer 2 to layer 1, raising $S_7(q_8)$ for $202\to 203$ from $0.2086$ (rank 15) to $1.1066$ (rank 1). Check 8 proves six additional requests (20 to 26). Cumulative proofs across checks 1--12 are:
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}lcccccccccccc@{}}
+\toprule
+\textbf{Policy} & 1 & 2 & 3 & 4 & 5 & 6 & \textbf{7} & \textbf{8} & 9 & 10 & 11 & \textbf{12}\\
+\midrule
+\texttt{X}, \texttt{I3F} (shared span) & 1 & 6 & 9 & 11 & 13 & 15 & 20 & 26 & 27 & 28 & 29 & 30\\
+\texttt{H} (adjacent only) & 1 & 6 & 9 & 11 & 13 & 15 & 16 & 17 & 18 & 19 & 20 & 22\\
+\texttt{T} (two-step lookahead) & 1 & 6 & 9 & 11 & 13 & 15 & 16 & 18 & 19 & 20 & 21 & 22\\
+\bottomrule
+\end{tabular}
+\end{center}
+Without replies after check 6 (\emph{Once} and \emph{Blind}), \texttt{I3F} checks $207\to 236$ (20 proofs) and then $72\to 182$ (21 proofs), finishing at 26 instead of 30 (\texttt{I3F\_controls.zip/case.log}).
+
+% ==========================================================================
+\section{Package Layout and Verification Guide}
+\label{sec:s8}
+From the supplementary directory root, install NumPy and run the unified verifier (no internet connection, GIS downloads, or GPU required):
+\begin{verbatim}
+    python -m pip install -r requirements.txt
+    python -B -X utf8 verify.py
+\end{verbatim}
+The runner checks SHA-256 checksums for the unmodified frozen archives (\texttt{data/Evidence.zip}, 31.50~MB, 372 entries, and \texttt{data/I3F\_controls.zip}, 1.28~MB, 13 entries). It runs four direct zip-reading checks (\texttt{verify\_timing.py}, \texttt{verify\_feedback.py}, \texttt{verify\_nominations.py}, and \texttt{verify\_\allowbreak supplementary\_\allowbreak tables.py}). It then unpacks into a temporary directory to run \texttt{check\_baytown.py}, \texttt{verify\_regions.py}, \texttt{bounds24.py}, \texttt{verify\_ablations.py}, \texttt{test\_span.py}, \texttt{test\_span\_\allowbreak one.py}, \texttt{verify\_controls.py}, and \texttt{verify26.py}, deleting that directory on exit. Reference logs from a clean run are stored under \texttt{results/\allowbreak reference\_logs/}, and extracted LaTeX rows and plotting tables live under \texttt{results/tables/}.
+
+To regenerate Figures~S1--S4 (PDF and PNG, requires Matplotlib), run:
+\begin{verbatim}
+    python -B -X utf8 figures/make_supp_figures.py
+\end{verbatim}
+Citation metadata appears in \texttt{CITATION.cff}. Additional details on claim provenance, municipal endpoints, and Levels 2--3 replay steps sit under \texttt{documentation/}:
+\texttt{CLAIM\_TO\_FILE\_MAP.md},
+\texttt{DATA\_SOURCES\_AND\_PROTOCOLS.md}, and
+\texttt{REPRODUCTION\_BOUNDARIES.md}.
+
+\end{document}

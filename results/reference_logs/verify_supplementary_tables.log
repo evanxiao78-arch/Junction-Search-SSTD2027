@@ -1,0 +1,6 @@
+  Table S2 (8 registers, multi-outlet counts & shares): OK
+  Table S3 (pooled, interaction incl. EP/Bay sh=6, per-pattern, sh=1 oracle): OK
+  Table S4 (1,728 states, scans, Q4 share 81.9%, ratios 1.39x / 2.11x): OK
+  Tables S5 & S6 (feedback arms, X/H matched, X-T & San Jose A/B): OK
+  Table S7 (Theorem 2 exact tree values, B=6..40, asym12=1.476): OK
+PASS Supplementary Tables S2-S7 cross-check.

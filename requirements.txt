@@ -1,0 +1,9 @@
+# Required for full Level-1 statistical verification (verify.py)
+numpy>=2.0
+
+# Optional: Level-2 replay / timing kernels (see documentation/REPRODUCTION_BOUNDARIES.md)
+# numba>=0.60
+# scipy>=1.14
+
+# Optional: regenerating main-paper and supplementary vector figures
+# matplotlib>=3.9

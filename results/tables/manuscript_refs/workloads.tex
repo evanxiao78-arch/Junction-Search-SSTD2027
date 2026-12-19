@@ -1,0 +1,65 @@
+\subsection{Verification yield and shared computation}
+\label{sec:full}
+Across all patterns, I3F verified 447 more connections than the stronger single extension on the main panel (I2F, span) and 656 more in Bakersfield (A3F, depth). All used the same filter and twelve checks on own lists, including a shared first check (Table~\ref{tab:full}).
+
+\paragraph{Which requests benefited?}
+I3F gained 704 and 679 multi proofs over these planners but lost 257 and 23 singles. It verified 48.3\% of 119,625 attainable main requests and 65.2\% of 37,206 in Bakersfield. Hit-first found the most pipes but verified the fewest connections.
+
+\plannerdata\JointResults\rowinput rows_joint.tex
+Over A2F, I3F gained 796 and 989 proofs, or \JointCell{4}{5} \JointCell{4}{6} and \JointCell{4}{8} \JointCell{4}{9} per 100 maps. Wins, ties and losses were 556/6,157/431 and 500/5,100/160. Disjoint multi proofs rose by 114 and 214. Chesterfield supplied 78\% of main maps and 722 of 796 net proofs, El Paso County 10 and Baytown 64.
+
+Filtering added 1,685 and 640 proofs to T. Against TF, I3F gained 2,934 and 2,999 multi proofs but lost 921 and 147 singles. Net gains of 2,013 (3.61\%) and 2,852 (13.33\%) equal 28.18 $[22.18,34.37]$ and 49.51 $[39.93,59.34]$ per 100 maps.
+
+\paragraph{Did I3F nominate the missed pipes?}
+Among requests verified by only one planner, we counted those initially needing two hits and sharing both with another such request in checks 2--12. I3F alone verified 857 and 290, TF alone 285 and 114.
+
+While both pipes were unchecked and affordable, I3F nominated both together in the correct directions for 209 of 285 and 56 of 114 TF-only requests. It nominated only other two-gap routes for 56 and 39, and none for 19 in each panel. One main request never qualified to vote.\label{sec:nominationaudit}
+
+\input{austin}
+
+\begin{table*}[t]
+\tabstyle
+\caption{Gains over A2F (own lists, one shared check, fixed A). Interaction is $(\mathrm{I3F}-\mathrm{A3F})-(\mathrm{I2F}-\mathrm{A2F})$.}
+\label{tab:joint}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
+\toprule
+&\multicolumn{4}{c}{Main panel, 1,786 maps per pattern}&\multicolumn{4}{c}{Bakersfield, 1,440 maps per pattern}\\
+\cmidrule(lr){2-5}\cmidrule(l){6-9}
+Pattern & I2F & A3F & I3F & Interaction & I2F & A3F & I3F & Interaction\\
+\midrule
+% BEGIN pattern gains
+Uniform   & $+287$ & $+8$   & $+360$ & $+65$  & $+233$ & $-27$  & $+301$ & $+95$\\
+Connected & $-47$  & $+170$ & $+156$ & $+33$  & $-32$  & $+159$ & $+236$ & $+109$\\
+Band      & $+33$  & $+21$  & $+75$  & $+21$  & $+5$   & $+105$ & $+212$ & $+102$\\
+Mixed     & $+76$  & $+1$   & $+205$ & $+128$ & $+73$  & $+96$  & $+240$ & $+71$\\
+\midrule
+All       & $+349$ & $+200$ & $+796$ & $+247$ & $+279$ & $+333$ & $+989$ & $+377$\\
+% END pattern gains
+\bottomrule
+\end{tabular*}
+\end{table*}
+
+\artwork{fig_preference}{I2F minus A3F after one shared check. Positive values favor span. \emph{Other two} combines El Paso County and Baytown.}{preference}{Uniform omissions favor span and connected omissions favor depth on own and replanned lists in every register. Replanning gives uniform-minus-connected contrasts of 20.4 in Chesterfield, 20.0 in El Paso County, 19.4 in Baytown and 20.2 in Bakersfield.}
+
+\paragraph{What does sharing save?}
+On 1,728 states (checks 7--12, 288 maps, 12 cells per main network), sharing one reverse search per target component preserved every nomination, score and choice. After warm-up we alternated shared and per-request searches on one i9-13900HX thread with fixed A and identical candidate order. Four-run medians exclude inference and replies.\label{sec:workloadtime}
+
+Sharing cut layer scans by 90.8\% (520,859 to 47,947 including 152 fallbacks). Both versions still contract the graph, filter inlets and pool votes. Median latency fell from 0.656 to 0.448~ms and P95 from 7.615 to 2.572~ms ($-66.2\%$).
+
+Sharing sped up 1,701 states. Median paired speedup was $1.39\times$, aggregate speedup $2.11\times$ (2,865.0 to 1,359.5~ms). Median speedups by quartile of unshared scans were $1.11\times$, $1.26\times$, $1.59\times$ and $2.09\times$. All 436 states with at least 405 unshared scans sped up, accounting for 81.9\% of net savings.
+
+\subsection{How gap placement affects span}
+\label{sec:own}
+X and H differ only in span (Table~\ref{tab:masks}, six shared checks, own lists). They tied in Fig.~\ref{fig:contrast}b--c. In Bakersfield, 59.9\% of initial two-gap requests required separation under uniform omissions versus none under connected omissions. All nine separated cases after six checks under connected omissions initially needed at least three hits.
+
+The tree argument (Sec.~\ref{sec:geometry}) covers 893 of 903 connected cases. Uniformly hiding $K$ of $M$ pipes leaves a given pair as the only gaps on a length-$L$ path with probability $\binom{M-L}{K-2}/\binom{M}{K}$. Summing over queryable pairs predicts 60.46\% separation on tree paths versus 59.81\% observed.
+
+X gained 315 main proofs over H under uniform omissions and lost 49 under connected omissions ($\Delta=20.38$ $[13.48,27.59]$). Overall it gained 294 with 208 wins and 213 losses.
+
+\paragraph{Prospective test in Bakersfield.}
+\label{sec:bakersfield}
+Both tests passed. X gained 221 proofs on uniform maps and lost 25 on connected maps. The contrast was 17.08 $[12.00,22.66]$ per 100 pairs. Gains per 100 maps were 15.35 $[10.42,20.58]$ and $-1.74$ $[-3.61,-0.14]$.
+
+\paragraph{Separated gaps.}
+\label{sec:span}
+Separated requests supplied 181 of 221 uniform gains. Let $S$ denote maps with separated requests after six checks, identified from $G^*$. X gained 346 proofs on 651 Bakersfield maps in $S$ and lost 68 elsewhere (182 wins, 103 losses, 95.1\% ties overall). Main totals were $+426$ and $-132$. $X_1$ gained 176 Bakersfield proofs over H. X added 102 more, or 1.77 $[0.71,2.90]$ per 100 maps.

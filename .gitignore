@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+*.aux
+*.log
+!results/reference_logs/*.log
+*.out
+.DS_Store
+Thumbs.db
+内部验收报告_*.md
+

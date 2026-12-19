@@ -1,0 +1,34 @@
+\begin{table}[t]
+\tabstyle
+\caption{Gains over I3F (own lists, A, shared first check). Draws reuse cells. Chesterfield supplied 202 of Full's 217 gains in draw two.}
+\label{tab:update}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Scoring rule & Draw 1 & Draw 2 & Bakersfield\\
+\midrule
+\rowinput rows_scoring.tex
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Bottleneck or product?}
+On the main panel, products gained 1,023 singles but lost 3,727 multi proofs (Table~\ref{tab:update}). They trailed bottlenecks in both panels even per expected check ($1$, $1+w_1$, $1+w_1+w_1w_2$ for independent gaps in ascending weight order).
+
+\paragraph{Weight updates.}
+\emph{Both} combines the outdegree discount with updates at shared endpoints. On draw one, the joint gain exceeded the sum of the two separate gains by 221 proofs. Interaction intervals included zero on draw two and in Bakersfield. \emph{Geometry} uses proximity and allows four gaps for $\kappa>0.35$. \emph{Full} adds a global correction. All intervals for Full minus Both included zero.
+
+\label{sec:earlier}
+\begin{table}[t]
+\tabstyle
+\caption{Unfiltered, own lists, six shared checks. G prioritizes immediate proofs. Intervals per 100 maps.}
+\label{tab:earlier}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrr@{}}
+\toprule
+Register & Contrast & Maps & Net proofs & 95\% interval\\
+\midrule
+\rowinput rows_earlier.tex
+\bottomrule
+\end{tabular*}
+\end{table}
+
+In Virginia Beach, updating C after hits (Live) beat updating once at check six (C6) by 448 proofs (Table~\ref{tab:earlier}). Under uniform omissions, the interval included zero.

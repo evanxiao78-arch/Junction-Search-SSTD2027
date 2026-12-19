@@ -1,0 +1,18 @@
+shared region maps I2F A3F I3F best_per_type vs_I3F best_per_map vs_I3F vs_I3F_pct I3F_beats_both I3F_ties_best I3F_below_best
+1 Main 7144 57297 57148 57744 57514 -230 58415 671 1.162 134 6513 497
+1 BF 5760 23542 23596 24252 23856 -396 24257 5 0.021 121 5434 205
+1 Chesterfield 5576 51821 51691 52212 52005 -207 52773 561 1.074 107 5045 424
+1 ElPasoCounty 600 1874 1875 1884 1886 2 1906 22 1.168 11 568 21
+1 Baytown 968 3602 3582 3648 3633 -15 3736 88 2.412 16 900 52
+1 OtherMain 1568 5476 5457 5532 5509 -23 5642 110 1.988 27 1468 73
+6 Main 7144 57093 56938 57414 57290 -124 58019 605 1.054 120 6557 467
+6 BF 5760 23415 23334 23858 23567 -291 23888 30 0.126 101 5483 176
+6 Chesterfield 5576 51591 51455 51865 51765 -100 52389 524 1.01 93 5077 406
+6 ElPasoCounty 600 1871 1873 1882 1883 1 1902 20 1.063 12 572 16
+6 Baytown 968 3631 3610 3667 3660 -7 3728 61 1.663 15 908 45
+6 OtherMain 1568 5502 5483 5549 5533 -16 5630 81 1.46 27 1480 61
+Main random six shared: one, adjacent possible, separation required, three to six, total 5 -55 247 64 261
+Main connected six shared: one, adjacent possible, separation required, three to six, total 8 -26 -1 -135 -154
+BF random six shared: one, adjacent possible, separation required, three to six, total -9 -27 210 54 228
+BF connected six shared: one, adjacent possible, separation required, three to six, total 2 5 1 -106 -98
+PASS V24 hindsight totals, gaps, 12904 map keys per schedule
