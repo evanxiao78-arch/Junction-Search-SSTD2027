@@ -1,35 +1,53 @@
-# Reproduction Boundaries and Modeling Assumptions
+# Reproducing the results
 
-This package supports Level-1 verification directly. Levels 2 and 3 require additional data outside the repository.
+## Level 1. Verify archived outcomes
 
-## Level 1: Direct Offline Verification
+Run `python -B -X utf8 verify.py` from a clean copy of the repository with Python 3.12+ and NumPy 2.0+. The runner extracts both archives into a temporary directory, stages the inputs each script expects and removes that directory on exit. Use the runner for scripts that expect files alongside them.
 
-Running `python -B -X utf8 verify.py` requires only Python 3.12+ and NumPy. It performs fifteen read-only checks on a clean copy.
+| Check | What it verifies | Script or input |
+|---|---|---|
+| 1 | Package checksums and the two archive digests | [Package manifest](../SHA256SUMS.txt), [archive digests](../data/ARCHIVE_SHA256.txt) |
+| 2 | Search choices, scan counts and recorded times for 1,728 paired states | [Timing](../code/verify_timing.py) |
+| 3 | Once, Blind and Adaptive on 12,904 maps under two schedules | [Feedback](../code/verify_feedback.py) |
+| 4 | Requests with shared proof paths in the I3F and TF histories | [Nominations](../code/verify_nominations.py) |
+| 5 | Supplementary Tables S2–S7, including the exact tree calculations for Theorem 2 | [Supplementary tables](../code/verify_supplementary_tables.py) |
+| 6 | The Baytown example in Figs. 1 and 3 | [Baytown trace](../code/check_baytown.py) |
+| 7 | Table 4 by omission pattern, regional contrasts and matched requests | [Regional results](../code/verify_regions.py) |
+| 8 | Hindsight bounds for single extensions | `Evidence.zip/bounds24.py` |
+| 9 | Paired policy comparisons, spatial intervals and timing records | `I3F_controls.zip/verify_ablations.py` |
+| 10 | Nomination decisions in 4,000 states on 2,000 small graphs | `Evidence.zip/planners/test_span.py` |
+| 11 | One-arc, two-arc and reversed paths | `Evidence.zip/planners/test_span_one.py` |
+| 12 | Score updates and FullUnified results | [Update controls](../code/verify_controls.py) |
+| 13 | Archived study summaries, internal hashes, table rows and figure inputs | `Evidence.zip/verify26.py` |
+| 14 | Span and depth with and without inlet filtering, including the paired change in interaction | [Interaction](../code/verify_interaction.py) |
+| 15 | Table 9 and the Austin comparison by remaining hits | [Austin](../code/verify_austin.py) |
 
-1. Verification of the package manifest, SHA-256 verification of `data/Evidence.zip`, `data/I3F_controls.zip`, and internal manifests (`inputs.json`, `SHA256.json`).
-2. Recounts of Tables 2 through 9 and paired 2 km block bootstrap intervals from archived map outcomes and proof IDs.
-3. Cross-checks of CSV and JSON datasets backing main-paper Figs. 1 and 4 through 6.
-4. Verification of Supplementary Tables S2 through S7 (`code/verify_supplementary_tables.py`), including exact Theorem 2 calculations and regional shared=6 interactions (`El Paso Co. +9`, `Baytown +44`).
-5. Sharing scan and latency summaries from `I3F_controls.zip/timing.json.gz` (1,728 paired states, 152 fallback passes, choice agreement with `filter18/timing.gz`, quartiles, P95 latency, and per-register ratios).
-6. Feedback trace checks across 25,808 adaptive traces (`12,904` maps across two schedules), `Once`/`Blind`/`Adaptive` proof totals, the check-7/8 subset (`1,473` Main and `883` Bakersfield requests), and Baytown cell 41.
-7. Synthetic unit tests of pair nomination on 4,000 states of 2,000 small graphs (`planners/test_span.py` and `test_span_one.py`).
-8. Auxiliary archived audits: hindsight bounds (`bounds24.py`), structural strata (`structure26`), geometry detector (`geometry26`), checks 7-8 handoff (`handoff26`), `TF` control (`tfilter26`), score-update interactions (`synergy26`), and `FullUnified` cross-checks (`verify_controls.py`).
-9. Check 14 recomputes the span-by-depth interaction for each filter setting and the paired change in that interaction. It checks all six rounded rates and intervals on p. 9.
-10. Check 15 recomputes Table 9 and decomposes I3F minus T by remaining hits in each Austin setting. The four intervals describe total contrasts across cells. The hit groups are exploratory.
+For the estimates, comparison groups and denominators see the [paper index](CLAIM_TO_FILE_MAP.md). Use `--save-logs ../junction-logs` to compare each script’s output with the [reference logs](../results/reference_logs/). Check 1 prints its result directly.
 
-## Level 2: State-Level Replay (External Inputs Required)
+### Rebuild the supplementary figures
 
-Re-running selectors from saved states or repeating wall-clock timing runs requires files not included here: hashed municipal cell snapshots listed in `Evidence.zip/filter18/snapshots.json` and cached directional score arrays for all cells and folds. Commands needing Level-2 inputs are `I3F_controls.zip/paired_ablations.py`, `baytown_case.py`, and the optional second directory argument of `code/verify_nominations.py` (which also reproduces the residual-gap interaction split plotted in Fig. S1b).
+The figure generator writes to `figures/`. Run it in a separate copy so that the original files still match the checksums. Install Matplotlib for Figs. S1–S4 and ReportLab 4.4.3 for the one-page addendum.
 
-Wall-clock timing varies with CPU, OS scheduling, and JIT warm-up. Reference timings used Python 3.12.2, NumPy 2.2.6, and Numba 0.61.2 on Windows 11 (Intel Core i9-13900HX). Scan counts (`520,859 -> 47,947`) and decision agreement are hardware-independent.
+```bash
+python -B -X utf8 figures/make_supp_figures.py
+python -B -X utf8 documentation/make_addendum.py
+```
 
-## Level 3: Regeneration from Raw Public GIS Layers
+## Level 2. Replay individual decisions
 
-End-to-end regeneration requires fetching public municipal layers from the URLs in `documentation/DATA_SOURCES_AND_PROTOCOLS.md`, repeating endpoint snapping, orientation voting, 1 km tiling, and mask generation, and retraining predictors `A` and `C` plus the Austin corridor GNN. Live ArcGIS services change over time, so vertex and edge counts depend on snapshot dates (for example, Austin August 4, 2026). Level-3 steps are documented here but not automated in `verify.py`.
+Replaying the selectors requires the municipal cell snapshots listed in `Evidence.zip/filter18/snapshots.json` and the cached directional weights for each cell and fold. These inputs are external to this package.
 
-## Modeling Assumptions and Archive Constraints
+- The [controls archive](../data/I3F_controls.zip) includes `paired_ablations.py` and `baytown_case.py`. Its README lists the replay inputs.
+- The optional second argument of [verify_nominations.py](../code/verify_nominations.py) points to the local data directory for replaying nominations and recovering the residual-gap split in Fig. S1b.
 
-- **Problem assumptions:** Known vertex coordinates, noiseless binary and directional replies, unit cost per checked pair (no field travel distance), candidate radius `R = 500 ft` (`152.4 m`), and paths truncated at 1 km² tile boundaries.
-- **Aggregate-only records:** For `GeoAdapt` and `FullUnified` in `Evidence.zip/trackB25/main_bf_records.json.gz`, map-level counts are stored without proof IDs or action codes. San José summary files (`new_reversal.csv`, `rep_reversal.csv`) contain aggregates. Austin also has summary JSON files. Its separate compressed records in `austin14/`, `austin16/` and `filter18/` retain the cell-level traces and proof IDs used by check 15.
-- **Archive directory names:** Subfolder names inside `Evidence.zip` preserve original analysis labels so SHA-256 digests referenced by `inputs.json` and `verify_ablations.py` remain valid.
-- **Local locking:** Only the Bakersfield `X - H` comparison (six shared checks, uniform-minus-connected contrast and uniform gain) was fixed locally before retrieving Bakersfield geometry, with no third-party preregistration registry.
+The reference timing runs used Python 3.12.2, NumPy 2.2.6 and Numba 0.61.2 on Windows 11 with an Intel Core i9-13900HX. Check 2 recounts the recorded scans (520,859 separate and 47,947 shared) and summarizes the recorded times. New timings depend on hardware, scheduling and warm-up.
+
+## Level 3. Regenerate from municipal data
+
+Use the [municipal sources and protocols](DATA_SOURCES_AND_PROTOCOLS.md) to rebuild the networks, repeat endpoint snapping and orientation voting, form 1 km cells, generate omission masks and retrain the predictors. The Austin studies also require the historical records for their respective workloads. Live GIS layers can change after the snapshot date.
+
+## Interpreting the records
+
+- Each checked pair costs one unit. The model assumes known vertex locations, noiseless replies, a candidate radius of 500 ft (152.4 m) and paths confined to a 1 km² cell.
+- `trackB25/main_bf_records.json.gz` stores map-level counts for GeoAdapt and FullUnified. The San José files `new_reversal.csv` and `rep_reversal.csv` also contain aggregates. Check 15 uses cell-level Austin traces and proof IDs from `austin14/`, `austin16/` and `filter18/`.
+- [Study protocols](DATA_SOURCES_AND_PROTOCOLS.md#bakersfield-study-design) distinguish the planned Bakersfield test from the analyses on the same maps that followed it.

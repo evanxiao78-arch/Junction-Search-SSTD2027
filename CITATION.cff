@@ -1,7 +1,8 @@
 cff-version: 1.2.0
-message: "If you use this supplementary material or verification package, please cite the accompanying SSTD 2027 paper."
+message: "Please cite this verification package when using its code or archived results. The accompanying manuscript was submitted to SSTD 2027 (Paper 19)."
 title: "Budgeted Connectivity Verification in Incomplete Drainage Networks: A Junction Search Approach (Supplementary Material and Verification Package)"
 type: software
+repository-code: "https://github.com/evanxiao78-arch/Junction-Search-SSTD2027"
 authors:
   - family-names: Xiao
     given-names: Chufan
@@ -15,22 +16,3 @@ authors:
   - family-names: Zhai
     given-names: Binqing
     affiliation: "Xi'an Jiaotong University"
-preferred-citation:
-  type: conference-paper
-  title: "Budgeted Connectivity Verification in Incomplete Drainage Networks: A Junction Search Approach"
-  authors:
-    - family-names: Xiao
-      given-names: Chufan
-      affiliation: "Xi'an Jiaotong University"
-    - family-names: Li
-      given-names: Wenlong
-      affiliation: "Xi'an Jiaotong University"
-    - family-names: Xu
-      given-names: Yifei
-      affiliation: "Xi'an Jiaotong University"
-    - family-names: Zhai
-      given-names: Binqing
-      affiliation: "Xi'an Jiaotong University"
-  collection-title: "Proceedings of the International Symposium on Spatial and Temporal Databases (SSTD 2027)"
-  year: 2027
-  notes: "Research Track, Round 1, Paper ID 19"

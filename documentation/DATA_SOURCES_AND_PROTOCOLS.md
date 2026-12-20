@@ -2,7 +2,7 @@
 
 ## 1. Public Municipal GIS Sources
 
-Benchmark graphs come from public municipal stormwater GIS layers. No proprietary utility records or personal data appear in this package. Raw municipal shapefiles and exports are not redistributed inside `data/Evidence.zip`. Reuse of raw layers follows each municipality's open-data terms.
+The graphs come from the municipal stormwater layers listed below. Download the original layers from each municipality under its open-data terms. The archives contain the derived records used for verification.
 
 | Register | Role in Paper | Cells | 2 km Blocks | Maps | Multi-Outlet Share* | Public Source URL |
 |---|---|---:|---:|---:|---:|---|
@@ -16,6 +16,12 @@ Benchmark graphs come from public municipal stormwater GIS layers. No proprietar
 | Austin, TX | Predictor training, entropy, delayed entry | 587 | 209 | 1,761 / 587 | 372 / 13,130 (2.83%) | https://data.austintexas.gov/City-Infrastructure/Drainage-Pipe/d5s6-axa4/about_data |
 
 *Multi-outlet share equals inlets reaching two or more outlets divided by inlets reaching at least one outlet in the unmasked in-cell reference graph `G*` (`Evidence.zip/filter18/structure.csv`). The Austin snapshot date is August 4, 2026. Predictor `C` (120 boosted trees) was trained on 3,976 maps from Seattle, Portland, Bellevue, Santa Cruz, San José, Hamilton, and Christchurch. San José (265 cells, 530 uniform pairs per batch) provides the exploratory request-list sensitivity summaries in `trackB25/new_reversal.csv` and `rep_reversal.csv`.
+
+### Bakersfield study design
+
+Before obtaining Bakersfield geometry, we fixed the data source order, eligibility criteria, weights, code and tests locally. The planned comparison used X minus H with six shared checks, own lists and fixed weights A. We tested the uniform-minus-connected contrast first and the gain under uniform omissions second. The remaining Bakersfield analyses were exploratory.
+
+The dated plan and checksums are in `Evidence.zip/prospective/PROTOCOL.md` and `prospective/protocol_lock.json`. The plan was recorded locally without external preregistration. The earlier Beaverton, Kamloops and Virginia Beach studies have their own protocols in `new/`, `guard/` and `external/`.
 
 ## 2. Graph Construction and Eligibility Rules
 
@@ -56,4 +62,4 @@ Check 14 uses `numpy.random.default_rng(20261217)` separately for each panel and
 
 **Austin delayed entry, Sec. 5.7.** The archive contains 53,433 initially pending requests in 587 cells. Of the 396 that initially need two hits, six require separated gaps. The remaining-hit breakdown has a different denominator. For each of the four score and prefix settings, take the proof IDs exclusive to I3F or to T within each cell, assigning +1 or −1 respectively. Group those IDs by the minimum additional hits needed immediately after that setting's common prefix. The script reports 1, 2 and 3+ separately and pools 1–2 for the text. Shared proofs cancel.
 
-Check 15 follows `austin16/recount16.py` with `random.Random(20261214)` and 10,000 draws of 209 spatial blocks with replacement. Each draw divides the paired net proof count by its resampled cell count and multiplies by 100. The pointwise 95% intervals describe the total I3F minus T rate in each setting. Changing the prefix changes both the remaining requests and the available budget. The post hoc split does not isolate a causal effect of the prefix.
+Check 15 follows `austin16/recount16.py` with `random.Random(20261214)` and 10,000 draws of 209 spatial blocks with replacement. Each draw divides the paired net proof count by its resampled cell count and multiplies by 100. The pointwise 95% intervals describe the total I3F minus T rate in each setting. Changing the prefix changes both the remaining requests and the available budget. The split describes which requests contributed to each observed margin.
