@@ -9,6 +9,10 @@ This update documents two analyses already reported on pp. 9 and 10 of the Round
 - Updated the [claim map](CLAIM_TO_FILE_MAP.md), [reproduction boundaries](REPRODUCTION_BOUNDARIES.md) and [protocols](DATA_SOURCES_AND_PROTOCOLS.md). The package manifest now covers all tracked files except itself, with stable LF text line endings across platforms.
 - The experimental ZIPs, all table row files, CSV/JSON inputs, figures and prior reference logs are unchanged. The original archive digests remain in [ARCHIVE_SHA256.txt](../data/ARCHIVE_SHA256.txt).
 
+### Portable verification on 20 December 2026
+
+The public ZIP at `40cf7ef` exposed a line-ending mismatch in check 13. Git stores `results/tables/baytown.json` with LF. The frozen `joint19/baytown.json` has 163 CRLF line endings. The runner reconstructs CRLF from the repository file in its temporary directory and checks byte equality with the archive. The original `verify26.py` comparison remains active. This fix changes only the staging step, this note and the package checksums.
+
 ### Manuscript used for this cross-check
 
 The SHA-256 of the manuscript PDF used to align the excerpts is `a82e3be74c44e5e8afca31e48a5f76539617f0db8941bff81907ece4d7ffecfb`. The paper itself is outside this repository.

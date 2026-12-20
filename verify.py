@@ -151,7 +151,14 @@ def main() -> int:
             for p in ref_dir.glob("*.tex"):
                 shutil.copy2(p, tab_dir / p.name)
         for p in TABLES.glob("*"):
-            if p.suffix in (".csv", ".json"):
+            if p.name == "baytown.json":
+                # Git stores LF. The frozen verify26.py compares this one file byte for
+                # byte against the CRLF original. Recreate it only in the scratch copy.
+                staged = p.read_bytes().replace(b"\n", b"\r\n")
+                if staged != (ev_dir / "joint19" / p.name).read_bytes():
+                    raise ValueError("Baytown figure input differs beyond line endings")
+                (fig_dir / p.name).write_bytes(staged)
+            elif p.suffix in (".csv", ".json"):
                 shutil.copy2(p, fig_dir / p.name)
         shutil.copy2(CODE / "verify_controls.py", tab_dir / "verify_controls.py")
         shutil.copy2(CODE / "verify_regions.py", tab_dir / "verify_regions.py")
