@@ -1,0 +1,9 @@
+Initially two hits: 396 separated: 6
+Table 9 W/T/L: I3F vs I3. Exploratory breakdown: I3F minus T.
+587 cells, 209 blocks, 10,000 paired draws, seed 20261214. Pointwise 95% CIs.
+I3 vs A3 changed check sequences and proof sets: [154, 5]
+Refresh 1 shared | W/T/L 2/582/3 | 1/2/3+ [-25, -1, 46] | 1-2 -26 | 3+ +46 | I3F-T +20 | per 100 cells 3.407155 [-7.168124, 14.236169]
+Fixed 1 shared | W/T/L 3/583/1 | 1/2/3+ [-25, 0, 54] | 1-2 -25 | 3+ +54 | I3F-T +29 | per 100 cells 4.940375 [-3.777056, 14.358108]
+Fixed 6 shared | W/T/L 1/585/1 | 1/2/3+ [-24, 1, 12] | 1-2 -23 | 3+ +12 | I3F-T -11 | per 100 cells -1.873935 [-8.141636, 3.322259]
+Refresh 6 shared | W/T/L 3/580/4 | 1/2/3+ [-36, -8, 10] | 1-2 -44 | 3+ +10 | I3F-T -34 | per 100 cells -5.792164 [-13.804854, 0.869565]
+PASS Table 9, all four paired contrasts and remaining-hit groups.

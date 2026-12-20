@@ -4,7 +4,9 @@
 **Venue:** SSTD 2027 (Research Track, Round 1, Paper ID 19)  
 **Authors:** Chufan Xiao, Wenlong Li, Yifei Xu, Binqing Zhai (Xi'an Jiaotong University, China)
 
-This directory contains the supplementary PDF, verification scripts, figure generator, and archived experimental records for the tables, figures, theoretical checks, and numerical claims reported in the paper.
+[Original supplementary PDF](Junction_Search_Supplementary.pdf) · [Verification addendum](Junction_Search_Verification_Addendum.pdf) · [Claim-to-file map](documentation/CLAIM_TO_FILE_MAP.md)
+
+**20 December 2026, after the Round 1 deadline.** This update adds two offline checks for analyses reported on pp. 9–10, aligns seven manuscript excerpts, and expands the checksum manifest. The [deadline snapshot](https://github.com/evanxiao78-arch/Junction-Search-SSTD2027/tree/submission-20261219-aoe) preserves the original 13 checks and eight-page supplement. Both experimental archives, all table row files, the figure inputs and the original PDF are byte-for-byte unchanged. [Change record](documentation/CHANGELOG.md)
 
 ## Quick Start
 
@@ -15,7 +17,35 @@ python -m pip install -r requirements.txt
 python -B -X utf8 verify.py
 ```
 
-`verify.py` validates archive SHA-256 digests and runs thirteen read-only checks covering archived tables, figure inputs, paired contrasts, feedback traces, sharing latency records, hindsight bounds, Theorem 2 arithmetic, and synthetic nomination unit tests. Use `--quick` to skip the full historical integrity pass (`verify26.py`). Use `--save-logs results/reference_logs` to store per-step output logs. Keep assertions enabled (avoid `python -O`).
+A full run should report **15/15 checks passed**. Check 1 verifies the package and both frozen archives. Checks 2–13 cover the original results. Checks 14–15 print the two analyses below. Use `--quick` for 14 checks, skipping only the historical `verify26.py` pass. Use `--save-logs ../junction-logs` to save a separate run. Keep Python assertions enabled and preserve LF line endings when cloning.
+
+### Two checks for the paper
+
+**Span and depth (Sec. 5.4, p. 9).** At one shared check, the joint gain exceeded the sum of the single extensions even with inlet filtering off. The last row measures how much filtering changes that interaction. Its paired 95% intervals include zero in both panels. Counts are net verified connections. Rates and intervals are per 100 maps.
+
+| Inlet filter | Main, 7,144 maps | Rate [95% CI] | Bakersfield, 5,760 maps | Rate [95% CI] |
+|---|---:|---:|---:|---:|
+| Off | +196 | 2.74 [0.75, 4.78] | +325 | 5.64 [3.24, 8.21] |
+| On | +247 | 3.46 [1.54, 5.44] | +377 | 6.55 [3.80, 9.54] |
+| On minus off | +51 | 0.71 [−0.75, 2.21] | +52 | 0.90 [−0.59, 2.37] |
+
+**Delayed entry in Austin (Sec. 5.7, p. 10).** Table 9 compares I3F with I3 for the win/tie/loss counts. The exploratory comparison below uses **I3F minus T** across 587 cells. Each group counts the additional hits needed after the shared checks. With refreshed scores, the gain on harder requests fell from 46 to 10. The pending requests and the remaining budget both changed. All four intervals for the net rate include zero.
+
+| Scores | Shared checks | 1–2 hits | 3+ hits | Net proofs | Per 100 cells [95% CI] |
+|---|---:|---:|---:|---:|---:|
+| Refreshed | 1 | −26 | +46 | +20 | 3.41 [−7.17, 14.24] |
+| Fixed | 1 | −25 | +54 | +29 | 4.94 [−3.78, 14.36] |
+| Fixed | 6 | −23 | +12 | −11 | −1.87 [−8.14, 3.32] |
+| Refreshed | 6 | −44 | +10 | −34 | −5.79 [−13.80, 0.87] |
+
+To run these checks separately from the repository root:
+
+```bash
+python -B -X utf8 code/verify_interaction.py data/Evidence.zip
+python -B -X utf8 code/verify_austin.py data/Evidence.zip
+```
+
+Compare the output with the [interaction log](results/reference_logs/verify_interaction.log) and [Austin log](results/reference_logs/verify_austin.log). The [protocols](documentation/DATA_SOURCES_AND_PROTOCOLS.md) give formulas, sampling units and seeds.
 
 To regenerate supplementary vector figures S1 through S4 (requires Matplotlib):
 
@@ -23,16 +53,19 @@ To regenerate supplementary vector figures S1 through S4 (requires Matplotlib):
 python -B -X utf8 figures/make_supp_figures.py
 ```
 
+Regenerate figures in a separate copy. This command writes new plot files, which can change the package checksums.
+
 ## Directory Layout
 
 ```text
 Supplementary/
-├── Junction_Search_Supplementary.pdf      # Standalone supplementary PDF
+├── Junction_Search_Supplementary.pdf      # Original eight-page supplement
+├── Junction_Search_Verification_Addendum.pdf  # Dated post-deadline verification note
 ├── README.md                              # Overview and quick start (this file)
 ├── CITATION.cff                           # Citation metadata
 ├── requirements.txt                       # Minimal Python dependency
-├── verify.py                              # Unified Level-1 verification runner (13 checks)
-├── SHA256SUMS.txt                         # File checksums
+├── verify.py                              # Unified Level-1 verification runner (15 checks)
+├── SHA256SUMS.txt                         # All tracked files except the manifest itself
 ├── data/
 │   ├── Evidence.zip                       # Frozen archive (372 entries; internal hashes intact)
 │   ├── I3F_controls.zip                   # Paired I3F feedback and timing traces (13 entries)
@@ -44,6 +77,8 @@ Supplementary/
 │   ├── verify_regions.py                  # Table 4, regional, and matched-list recounts
 │   ├── verify_nominations.py              # Shared-path nomination audit (Sec. 5.2)
 │   ├── verify_controls.py                 # Score-update controls cross-check (Table 7)
+│   ├── verify_interaction.py              # Span by depth with and without the inlet filter
+│   ├── verify_austin.py                   # Table 9 and I3F minus T by remaining hits
 │   └── verify_supplementary_tables.py     # Tables S2-S7 direct archive and math checks
 ├── figures/
 │   ├── make_supp_figures.py               # Reproduces figs. S1-S4 directly from data/*.zip
@@ -55,6 +90,8 @@ Supplementary/
 │   ├── tables/                            # Extracted LaTeX row files and plot CSV/JSONs
 │   └── reference_logs/                    # Verification logs from a clean run
 └── documentation/
+    ├── CHANGELOG.md                       # Snapshot, update scope and manuscript identifier
+    ├── make_addendum.py                   # One-page verification note (optional ReportLab)
     ├── CLAIM_TO_FILE_MAP.md               # Paper item to file traceability
     ├── DATA_SOURCES_AND_PROTOCOLS.md      # Municipal GIS URLs, masks, seeds, formulas
     ├── REPRODUCTION_BOUNDARIES.md         # Scope of Levels 1, 2, and 3

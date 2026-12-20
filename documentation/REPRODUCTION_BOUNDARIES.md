@@ -4,9 +4,9 @@ This package supports Level-1 verification directly. Levels 2 and 3 require addi
 
 ## Level 1: Direct Offline Verification
 
-Running `python -B -X utf8 verify.py` requires only Python 3.12+ and NumPy. It performs thirteen read-only checks.
+Running `python -B -X utf8 verify.py` requires only Python 3.12+ and NumPy. It performs fifteen read-only checks on a clean copy.
 
-1. SHA-256 verification of `data/Evidence.zip`, `data/I3F_controls.zip`, and internal manifests (`inputs.json`, `SHA256.json`).
+1. Verification of the package manifest, SHA-256 verification of `data/Evidence.zip`, `data/I3F_controls.zip`, and internal manifests (`inputs.json`, `SHA256.json`).
 2. Recounts of Tables 2 through 9 and paired 2 km block bootstrap intervals from archived map outcomes and proof IDs.
 3. Cross-checks of CSV and JSON datasets backing main-paper Figs. 1 and 4 through 6.
 4. Verification of Supplementary Tables S2 through S7 (`code/verify_supplementary_tables.py`), including exact Theorem 2 calculations and regional shared=6 interactions (`El Paso Co. +9`, `Baytown +44`).
@@ -14,6 +14,8 @@ Running `python -B -X utf8 verify.py` requires only Python 3.12+ and NumPy. It p
 6. Feedback trace checks across 25,808 adaptive traces (`12,904` maps across two schedules), `Once`/`Blind`/`Adaptive` proof totals, the check-7/8 subset (`1,473` Main and `883` Bakersfield requests), and Baytown cell 41.
 7. Synthetic unit tests of pair nomination on 4,000 states of 2,000 small graphs (`planners/test_span.py` and `test_span_one.py`).
 8. Auxiliary archived audits: hindsight bounds (`bounds24.py`), structural strata (`structure26`), geometry detector (`geometry26`), checks 7-8 handoff (`handoff26`), `TF` control (`tfilter26`), score-update interactions (`synergy26`), and `FullUnified` cross-checks (`verify_controls.py`).
+9. Check 14 recomputes the span-by-depth interaction for each filter setting and the paired change in that interaction. It checks all six rounded rates and intervals on p. 9.
+10. Check 15 recomputes Table 9 and decomposes I3F minus T by remaining hits in each Austin setting. The four intervals describe total contrasts across cells. The hit groups are exploratory.
 
 ## Level 2: State-Level Replay (External Inputs Required)
 
@@ -28,6 +30,6 @@ End-to-end regeneration requires fetching public municipal layers from the URLs 
 ## Modeling Assumptions and Archive Constraints
 
 - **Problem assumptions:** Known vertex coordinates, noiseless binary and directional replies, unit cost per checked pair (no field travel distance), candidate radius `R = 500 ft` (`152.4 m`), and paths truncated at 1 km² tile boundaries.
-- **Aggregate-only records:** For `GeoAdapt` and `FullUnified` in `Evidence.zip/trackB25/main_bf_records.json.gz`, map-level counts are stored without proof IDs or action codes. San José summary files (`new_reversal.csv`, `rep_reversal.csv`) and the Austin delayed-entry summary JSON likewise store aggregate summaries rather than per-map logs.
+- **Aggregate-only records:** For `GeoAdapt` and `FullUnified` in `Evidence.zip/trackB25/main_bf_records.json.gz`, map-level counts are stored without proof IDs or action codes. San José summary files (`new_reversal.csv`, `rep_reversal.csv`) contain aggregates. Austin also has summary JSON files. Its separate compressed records in `austin14/`, `austin16/` and `filter18/` retain the cell-level traces and proof IDs used by check 15.
 - **Archive directory names:** Subfolder names inside `Evidence.zip` preserve original analysis labels so SHA-256 digests referenced by `inputs.json` and `verify_ablations.py` remain valid.
 - **Local locking:** Only the Bakersfield `X - H` comparison (six shared checks, uniform-minus-connected contrast and uniform gain) was fixed locally before retrieving Bakersfield geometry, with no third-party preregistration registry.

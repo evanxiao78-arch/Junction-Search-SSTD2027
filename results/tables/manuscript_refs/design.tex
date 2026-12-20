@@ -11,7 +11,7 @@ Registers & Cells & Blocks & Maps & Request list & Shared checks & Purpose\\
 Chesterfield, El Paso County, Baytown & 893 & 284 & 7,144 & Own, matched & 1 or 6 & Yield and paired ablations\\
 Bakersfield & 180 & 73 & 5,760 & Own, matched & 1 or 6 & Planned test and follow-ups\\
 Virginia Beach & 471 & 114 & 3,768 & Own & 6 & Scoring and filtering\\
-Beaverton & 138 & 28 & 1,104 & Own & 6 & Depth and source filtering\\
+Beaverton & 138 & 28 & 1,104 & Own & 6 & Depth and inlet filtering\\
 Kamloops & 86 & 40 & 688 & Own & 6 & Direct checks and filtering\\
 Austin corridors & 587 & 209 & 1,761 & Visible roots & 1 & Pair scoring\\
 Austin entry dates & 587 & 209 & 587 & Visible roots & 1 or 6 & Search under delayed entry\\
@@ -21,7 +21,7 @@ Austin entry dates & 587 & 209 & 587 & Visible roots & 1 or 6 & Search under del
 
 \begin{table*}[t]
 \tabstyle
-\caption{Proofs in twelve checks on own lists (one shared check, fixed A). Multi requires at least two hits. Disjoint allows no shared hits. Gain is I3F minus each planner per 100 maps. F denotes filtering.}
+\caption{Proofs in twelve checks on own lists (one shared check, fixed A). Multi requires at least two hits. Disjoint counts the largest set of Multi proofs with no shared hits. Gain is I3F minus each planner per 100 maps. F denotes filtering.}
 \label{tab:full}
 \plannerdata\FullResults\rowinput rows_full.tex
 \plannerdata\FilteredTResult\rowinput rows_tf.tex
@@ -38,20 +38,20 @@ Planner & Proofs & Multi & Disjoint & Hits & Gain & Proofs & Multi & Disjoint & 
 \end{table*}
 
 \paragraph{Networks and workloads.}
-\bench{} (Table~\ref{tab:design}) groups \href{https://www.arcgis.com/home/item.html?id=37826120f89d482ca99d315ff3834193}{Chesterfield County}, VA (697 cells), \href{https://www.arcgis.com/home/item.html?id=8ca2b440ff2544f286fc682d8ef688dc}{El Paso County}, CO (75), and \href{https://mapdata.baytown.org/arcgis/rest/services/CITYWORKS/Stormwater/MapServer}{Baytown}, TX (121) in the main panel. We match endpoints uniquely within 1~m, drop loops, duplicates and reciprocal conflicts, and orient layers by degree-one inlet and outlet votes ($\ge50$, 90\% agreement). We subdivide 1~km tiles above 300 vertices, dropping cross-cell arcs. Only within-cell paths count. Cells require 20--300 vertices, an outlet, an arc and twelve or more candidates.
+\bench{} (Table~\ref{tab:design}) groups \href{https://www.arcgis.com/home/item.html?id=37826120f89d482ca99d315ff3834193}{Chesterfield County}, VA (697 cells), \href{https://www.arcgis.com/home/item.html?id=8ca2b440ff2544f286fc682d8ef688dc}{El Paso County}, CO (75), and \href{https://mapdata.baytown.org/arcgis/rest/services/CITYWORKS/Stormwater/MapServer}{Baytown}, TX (121) in the main panel. We match endpoints uniquely within 1~m, remove loops, duplicates and reciprocal conflicts, and orient layers by degree-one inlet and outlet votes ($\ge50$, 90\% agreement). We split 1~km tiles above 300 vertices and drop cross-cell arcs. Cells require 20--300 vertices, an outlet, an arc and at least twelve candidates.
 
 \paragraph{Missing pipes and checks.}
 We hide 30\% of pipes per cell by default. The unmasked register answers twelve checks per map, including misses ($R=500$~ft or 152.4~m). \emph{Uniform} samples without replacement. \emph{Connected} follows incident pipes, restarting as needed. \emph{Band} selects consecutive midpoint projections on an axis. After random rotation, \emph{Mixed} assigns these patterns and a local cluster randomly to quadrants split at both medians. We draw twice per pattern on the main panel and eight times in Bakersfield.
 
 \paragraph{Requests.}
-Each inlet requests the three nearest in-cell outlets or all if fewer. We use each map's pending list (\emph{own}) or its intersection across patterns per cell and draw (\emph{matched}). On matched lists we recount existing proofs (\emph{rescore}) or plan anew (\emph{replan}). Each main register contributes at least 100 matched requests needing 2--12 hits across at least 20 blocks.
+Each inlet requests its three nearest in-cell outlets or all if fewer. We plan on each map's pending list (\emph{own}). On its intersection across patterns for the same cell and draw (\emph{matched}), we recount proofs (\emph{rescore}) or plan anew (\emph{replan}). In each main register, at least 100 matched requests need 2--12 hits across at least 20 blocks.
 
 \paragraph{Austin data and scores.}
 \label{sec:austin}
 We split Austin's \href{https://data.austintexas.gov/City-Infrastructure/Drainage-Pipe/d5s6-axa4/about_data}{Drainage Pipe} register (Aug.\ 4, 2026) by $2\times2$ cell blocks into three training folds, one calibration fold and one test fold. A two-layer directed graph network (width 64, endpoint-swap equivariant) uses visible degrees, geometry and outlet labels. We train for 18 AdamW epochs (cosine rate $0.0025\to0.0002$) with 15 masks per cell, all positives, $1/16$ of negatives and presence loss plus half the direction loss. Austin tests use held-out models with elevation and visible roots (non-outlets with outflow but no inflow) as inlets.
 
 \paragraph{Common settings.}
-Outside Austin we default to fixed weights A from elevation-free Austin fold 0. Fold 1 calibrates presence logits as $0.628108z+0.118737$ and scales direction logits by $1.188438$. Planners share one or six checks (Sec.~\ref{sec:verify}). Six prove 35,100 main requests and 15,416 in Bakersfield on own lists. We report panels in this order.
+Outside Austin we use fixed A from elevation-free Austin fold 0 by default. Fold 1 calibrates presence logits as $0.628108z+0.118737$ and scales direction logits by $1.188438$. Planners share one or six checks (Sec.~\ref{sec:verify}). On own lists the first six prove 35,100 requests on the main panel and 15,416 in Bakersfield. We report panels in this order.
 
 \paragraph{Baselines.}
 \emph{Hit-first} ranks by presence, \emph{Best single} uses $D_d$ alone and \emph{All direct} maximizes $g_t$. F denotes $D_0$.
@@ -86,14 +86,16 @@ $F_{12}$ includes proofs from shared checks. In $G^*$, verified pipes cost zero,
 
 \paragraph{Paired comparisons.}
 \label{sec:estimate}
-For planner differences $D_{i,m}$ in $F_{12}$ by cell and draw $i$ and pattern $m$, the contrast per 100 pairs ($n$ pairs including ties) is
+We ask how much more a planner gains under uniform than connected omissions. For proof differences $D_{i,m}$ by cell and draw $i$ and pattern $m$, we report the contrast per 100 pairs, including ties
 \begin{equation}
 \Delta=\frac{100}{n}\sum_{i=1}^{n}(D_{i,\mathrm{unif}}-D_{i,\mathrm{conn}}).
 \label{eq:delta}
 \end{equation}
-Pointwise 95\% percentile intervals use 10,000 bootstrap samples of 2~km blocks within registers~\cite{lahiri2003spatial}, preserving register weights and keeping draws, masks and policies together.
+Pointwise 95\% intervals use 10,000 percentile bootstrap draws of 2~km blocks within registers~\cite{lahiri2003spatial}, holding register weights fixed and keeping draws, masks and policies together.
 
 \paragraph{Prospective test.}
-After six registers we fixed source order, eligibility, weights, code and tests before obtaining \href{https://gis.bakersfieldcity.us/webmaps/rest/services/General/StormWater/MapServer}{Bakersfield}, the first eligible register (10,702 pipes, 91.8\% direction agreement). For X minus H (six shared checks, own lists, fixed A), we required positive lower bounds first for $\Delta$, then for uniform gain. Other tests there are exploratory.
+After studying six registers, we fixed the source order, eligibility, weights, code and tests before obtaining \href{https://gis.bakersfieldcity.us/webmaps/rest/services/General/StormWater/MapServer}{Bakersfield}, the first eligible register (10,702 pipes, 91.8\% direction agreement). For X minus H (six shared checks, own lists, fixed A), we required positive lower bounds first for $\Delta$, then for the uniform gain. All other tests there are exploratory.
 
-Replay requires \texttt{Evidence.zip}, \texttt{I3F\_controls.zip}, registers, cached weights and Austin cases.
+\paragraph{Reproducibility.}
+The repository includes archived outcomes and \texttt{verify.py} for offline checks. Replay needs cell snapshots, cached weights and Austin cases. Full regeneration requires municipal GIS data and retraining.
+\par\noindent\href{https://github.com/evanxiao78-arch/Junction-Search-SSTD2027}{\texttt{github.com/evanxiao78-arch/Junction-Search-SSTD2027}}

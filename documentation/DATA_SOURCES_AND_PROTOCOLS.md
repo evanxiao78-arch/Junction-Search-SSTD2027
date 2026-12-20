@@ -47,3 +47,13 @@ The main policy **I3F** uses fixed directional weights. Table 7 also reports exp
 - **Both (`Joint`):** Apply Incident shift followed by Outdegree discount (depth cap 3).
 - **Geometry update (`GeoAdapt`):** Apply local shift `logistic(4 * (kappa - 0.15)) * sum_i(e_i * (0.55 * J_qi + 0.25 * exp(-d_qi^2 / (2 * 140^2))))`, then Outdegree discount, setting depth cap 4 when `kappa > 0.35` and 3 otherwise.
 - **Full update (`FullUnified`):** Apply global shift `1.5 * sum_i(e_i) / (t + 6)`, then the local shift above, then Outdegree discount, setting depth cap 4 when `kappa > 0.35` and 3 otherwise.
+
+## Two additional archive checks
+
+**Span by depth, Sec. 5.4.** Use own lists, fixed weights A and one common first check within a budget of twelve. For each map, let each policy name denote its number of distinct verified requests. The interaction without filtering is `I3 − I2 − A3 + A2`. With filtering it is `I3F − I2F − A3F + A2F`. Subtract the two interactions within each map before resampling. This contrast measures how filtering changes complementarity. The direct filtering effect on joint search is the separate contrast `I3F − I3`.
+
+Check 14 uses `numpy.random.default_rng(20261217)` separately for each panel and 10,000 paired draws of 2 km blocks within each register. The main panel contains 284 blocks and Bakersfield contains 73. Each draw preserves register weights. The pointwise 95% percentile intervals use rates per 100 maps. The stronger single extension is selected once per panel and held fixed over resamples. Intervals for that comparison do not adjust for selection.
+
+**Austin delayed entry, Sec. 5.7.** The archive contains 53,433 initially pending requests in 587 cells. Of the 396 that initially need two hits, six require separated gaps. The remaining-hit breakdown has a different denominator. For each of the four score and prefix settings, take the proof IDs exclusive to I3F or to T within each cell, assigning +1 or −1 respectively. Group those IDs by the minimum additional hits needed immediately after that setting's common prefix. The script reports 1, 2 and 3+ separately and pools 1–2 for the text. Shared proofs cancel.
+
+Check 15 follows `austin16/recount16.py` with `random.Random(20261214)` and 10,000 draws of 209 spatial blocks with replacement. Each draw divides the paired net proof count by its resampled cell count and multiplies by 100. The pointwise 95% intervals describe the total I3F minus T rate in each setting. Changing the prefix changes both the remaining requests and the available budget. The post hoc split does not isolate a causal effect of the prefix.

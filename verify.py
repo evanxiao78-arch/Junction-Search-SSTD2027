@@ -1,6 +1,6 @@
 """Unified Level-1 verification runner for Junction Search (SSTD 2027, Paper ID 19).
 
-Verifies archived hashes, statistical recounts, paired contrasts, sharing latency,
+Verifies package and archive hashes, statistical recounts, paired contrasts, sharing latency,
 feedback controls, hindsight bounds, and synthetic nomination checks without modifying
 the frozen archives under data/.
 
@@ -44,8 +44,9 @@ def run_step(label: str, cmd: list[str], cwd: Path, log_dir: Path | None = None,
     dt = time.perf_counter() - t0
     out = proc.stdout + ("\n--- STDERR ---\n" + proc.stderr if proc.stderr else "")
     if log_dir and log_name:
-        (log_dir / log_name).write_text(out, encoding="utf-8")
-    tail = [line for line in proc.stdout.strip().splitlines() if line.strip()][-3:]
+        (log_dir / log_name).write_text(out, encoding="utf-8", newline="\n")
+    lines = [line for line in proc.stdout.strip().splitlines() if line.strip()]
+    tail = lines if log_name in {"verify_austin.log", "verify_interaction.log"} else lines[-3:]
     for line in tail:
         print("  ", line)
     if proc.returncode != 0:
@@ -57,7 +58,21 @@ def run_step(label: str, cmd: list[str], cwd: Path, log_dir: Path | None = None,
 
 
 def check_archive_hashes() -> bool:
-    print("[1. Archive SHA-256 checksums]", flush=True)
+    print("[1. Package and archive SHA-256 checksums]", flush=True)
+    manifest = ROOT / "SHA256SUMS.txt"
+    checked = set()
+    for line in manifest.read_text(encoding="utf-8").splitlines():
+        digest, name = line.split("  ", 1)
+        path = (ROOT / name).resolve()
+        if (not path.is_relative_to(ROOT) or name in checked
+                or not path.is_file() or sha256_file(path) != digest):
+            print(f"  Package checksum failed: {name}. Use a clean checkout with LF line endings.")
+            return False
+        checked.add(name)
+    if not {"data/Evidence.zip", "data/I3F_controls.zip", "data/ARCHIVE_SHA256.txt"} <= checked:
+        print("  Incomplete package manifest.")
+        return False
+    print(f"  Verified {len(checked)} files against SHA256SUMS.txt.")
     expected = {}
     for line in SUMS.read_text(encoding="utf-8").splitlines():
         line = line.strip()
@@ -65,6 +80,9 @@ def check_archive_hashes() -> bool:
             continue
         digest, name = line.split(None, 1)
         expected[name.strip()] = digest.strip()
+    if set(expected) != {EV_ZIP.name, CT_ZIP.name}:
+        print("  Expected one digest for each of the two frozen archives.")
+        return False
     ok = True
     for name, exp in expected.items():
         p = DATA / name
@@ -85,6 +103,8 @@ def main() -> int:
     args = ap.parse_args()
 
     if args.save_logs:
+        if args.save_logs.resolve() == (ROOT / "results" / "reference_logs").resolve():
+            ap.error("Choose a different output directory to preserve the reference checksums.")
         args.save_logs.mkdir(parents=True, exist_ok=True)
 
     py = sys.executable
@@ -93,7 +113,7 @@ def main() -> int:
     t_all = time.perf_counter()
 
     ok_h = check_archive_hashes()
-    results.append(("Archive SHA-256", ok_h, 0.0))
+    results.append(("1. Package and archive SHA-256", ok_h, 0.0))
     if not ok_h:
         return 1
 
@@ -157,6 +177,15 @@ def main() -> int:
         for label, cmd, cwd, lname in internal:
             ok, dt = run_step(label, cmd, cwd, args.save_logs, lname)
             results.append((label, ok, dt))
+
+    # Keep the original IDs, including optional check 13, stable across releases.
+    for label, stem in [
+        ("14. Span by depth with and without inlet filtering (Sec. 5.4)", "verify_interaction"),
+        ("15. Austin Table 9 and remaining-hit contrasts (Sec. 5.7)", "verify_austin"),
+    ]:
+        cmd = [py, *flags, str(CODE / (stem + ".py")), str(EV_ZIP)]
+        ok, dt = run_step(label, cmd, ROOT, args.save_logs, stem + ".log")
+        results.append((label, ok, dt))
 
     total_t = time.perf_counter() - t_all
     passed = sum(1 for _, ok, _ in results if ok)

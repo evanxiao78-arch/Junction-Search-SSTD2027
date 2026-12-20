@@ -1,8 +1,6 @@
 \subsection{The value of replies and early choices}
 \label{sec:feedback}
-Theorem~2 compares optimal plans. With weights A and shared checks fixed, \emph{Once} freezes the ranking. \emph{Blind} removes checked pairs and reranks on the unchanged graph as the budget shrinks. \emph{Adaptive} also adds hits and updates pending requests. We count proofs after twelve checks (I3F on own lists, X and H on matched lists).
-
-After the hit on $207\to236$ (Fig.~\ref{fig:algo}), Adaptive chose $202\to203$ (six proofs), both controls $72\to182$ (one). All found twelve pipes, yielding 30 proofs for Adaptive and 26 per control.
+With fixed A, \emph{Once} freezes the ranking after the shared checks. \emph{Blind} drops checked pairs and reranks. \emph{Adaptive} also records hits and updates requests. We report twelve-check yields on own (I3F) and matched lists (X, H). Once is a heuristic fixed plan.
 
 \begin{center}\small
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
@@ -20,35 +18,20 @@ H, main & 6 & 7,164 & 7,001 & 8,327\\
 \end{tabular*}
 \end{center}
 
-After check one, adaptive I3F gained 8,037 proofs over Once on the main panel and 6,310 in Bakersfield, or 112.50 $[102.43,122.84]$ and 109.55 $[92.19,126.36]$ per 100 maps. El Paso County and Baytown supplied 951 of 8,037. Gains over Blind were 15,252 and 12,065.
+After check one, adaptive I3F gained 8,037 proofs over Once on the main panel and 6,310 in Bakersfield, or 112.50 $[102.43,122.84]$ and 109.55 $[92.19,126.36]$ per 100 maps. El Paso County and Baytown supplied 951 of 8,037.
 
-After six shared checks X gained 1,201 over Once despite 866 fewer hits. H gained 1,163, a difference of 0.53 $[-0.97,2.21]$ per 100 maps.
+After six shared checks X gained 1,201 over Once and H gained 1,163, a difference of 0.53 $[-0.97,2.21]$ per 100 maps.
 
 \artwork{fig_filter}{Filtering. (a) Lost second-outlet vote. (b) I3F minus I3 per 100 maps after six shared checks. Dashes mark A-only tests. The inset gives the multi-outlet share among inlets reaching any outlet in $G^*$. (c) Baytown after one shared check. Solid marks give $B=12$ with 95\% intervals.}{filter}{Suppressing the vote from s loses one proof. After six shared checks, filtering adds 19.0 proofs per 100 main maps under A and 32.7 under C. The shares reaching multiple outlets among inlets reaching any outlet in the reference cells are 0.39\% in Bakersfield, 1.50\% in Chesterfield and 8.75\% in Baytown. In Baytown the effect of filtering varies from minus 13.4 to plus 8.3 as the omission rate changes, crossing from negative at 10\% to positive at 50\% across all four budgets.}
 
-\paragraph{Decision changes.}
-I3F variants agreed on check seven on all 12,904 maps. Adaptive and Blind agreed on check eight after all 7,366 misses but differed after 1,280 of 3,275 main hits (39.1\%) and 1,306 of 2,263 Bakersfield hits (57.7\%).
+For I3F, Adaptive and Blind agreed on check eight after all 7,366 misses on check seven. After a hit they disagreed in 39.1\% of cases on the main panel and 57.7\% in Bakersfield. In Fig.~\ref{fig:algo}, Adaptive then verified six connections via $202\to203$. Both controls verified one via $72\to182$.
 
 \paragraph{Why does Blind trail Once?}
 Discarding a pair without recording its hit can erase its partner's vote. Once can retain both (Sec.~\ref{sec:theory}).
 
-For 1,473 and 883 requests, every path Adaptive verified by check eight needed both hits at checks seven and eight. Once led Blind 1,004 to 70 and 770 to 88 by check twelve on these requests, explaining 934 of 1,661 and 682 of 1,472 extra proofs.
+For 1,473 and 883 requests, every path Adaptive verified by check eight needed both hits at checks seven and eight. These requests accounted for 934 of 1,661 and 682 of 1,472 extra proofs by Once over Blind.
 
-\paragraph{Request lists.}
-Replanning on matched lists changed the first six checks on 6,045 of 7,144 main maps and their unordered set on 5,967. In San Jos\'e (265 cells, four patterns), only replanning gave X two uniform wins over T (530 maps per batch).
+\paragraph{Why replan?}
+Replanning on matched lists changed the first six checks on 6,045 of 7,144 main maps and their unordered set on 5,967. X gained 1,073 proofs over T on own lists, 311 on rescoring and 478 on replanning.
 
-\begin{center}
-\small
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
-\toprule
-X minus T & Own & Rescore & Replan\\
-\midrule
-Main, all patterns & $+1{,}073$ & $+311$ & $+478$\\
-San Jos\'e, uniform, draws 7--8 & $+33$ & $+39$ & $+66$\\
-San Jos\'e, uniform, draws 9--10 & $-24$ & $-2$ & $+59$\\
-\bottomrule
-\end{tabular*}
-\end{center}
-
-\paragraph{Early choices.}
-Of X's 478 extra proofs over T, 339 came from 6,848 matched requests needing 3--6 hits after check six (626 vs.\ 287). None could finish by check eight. With X or H for checks 7--8 and T thereafter on the full matched list, this group gained 45 proofs (489 vs.\ 444), or 0.63 $[0.15,1.17]$ per 100 maps.
+Of those 478, 339 came from 6,848 requests needing 3--6 more hits at check six. None could finish by check eight. Using X instead of H only at checks 7--8, followed by T for both, gained 45 in this group (489 vs.\ 444), or 0.63 $[0.15,1.17]$ per 100 maps.

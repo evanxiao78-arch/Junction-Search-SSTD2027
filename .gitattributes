@@ -1,0 +1,5 @@
+# Keep the bytes in SHA256SUMS.txt stable across Windows and Unix checkouts.
+* text=auto eol=lf
+*.zip binary
+*.pdf binary
+*.png binary
